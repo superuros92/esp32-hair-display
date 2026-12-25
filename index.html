@@ -1,57 +1,410 @@
 <!DOCTYPE html>
 <html lang="hr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ESP32-C6 Displej</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESP32-C6 Studio</title>
   <style>
+    :root {
+      --bg-a: #0f172a;
+      --bg-b: #1e1b4b;
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --card: rgba(15, 23, 42, 0.72);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: system-ui, sans-serif;
-      background: #121212;
-      color: #ffffff;
-      text-align: center;
-      padding: 25px;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px 40px;
+      background: linear-gradient(135deg, #090d16, #17153b, #0f2942, #1e1b4b);
+      background-size: 300% 300%;
+      animation: bgFlow 14s ease infinite;
     }
-    .card {
-      max-width: 360px;
-      margin: 0 auto;
-      background: #1e1e1e;
-      padding: 20px;
-      border-radius: 14px;
+
+    @keyframes bgFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
     }
-    input, button {
+
+    .app {
       width: 100%;
-      box-sizing: border-box;
-      padding: 14px;
-      margin-top: 10px;
-      font-size: 16px;
-      border-radius: 10px;
-      border: none;
+      max-width: 430px;
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      animation: fadeUp 0.55s ease;
     }
-    input { background: #2c2c2c; color: white; }
-    button { background: #0078D7; color: white; font-weight: bold; cursor: pointer; }
-    button:disabled { background: #444; color: #888; cursor: not-allowed; }
-    .btn-row { display: flex; gap: 10px; margin-top: 10px; }
-    .btn-row button { margin-top: 0; }
-    .btn-clock { background: #2e7d32; }
-    .btn-clear { background: #c62828; }
-    #status { margin-top: 15px; font-size: 14px; color: #aaa; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+      transition: 0.3s;
+    }
+
+    .dot.online {
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.7; }
+    }
+
+    /* Live simulator displeja */
+    .preview-wrap {
+      background: #020617;
+      border: 2px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 16px;
+      box-shadow: inset 0 0 24px rgba(56, 189, 248, 0.08);
+    }
+
+    .screen-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    #previewScreen {
+      width: 100%;
+      height: 150px;
+      border-radius: 10px;
+      background: #000000;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-weight: 700;
+      font-size: 1.35rem;
+      padding: 12px;
+      overflow: hidden;
+      transition: background 0.35s ease, color 0.35s ease;
+      position: relative;
+      word-break: break-word;
+    }
+
+    #previewScreen.anim-pulse { animation: screenPulse 1.5s infinite; }
+    #previewScreen.anim-wave { animation: screenWave 2.2s infinite ease-in-out; }
+    #previewScreen.anim-blink { animation: screenBlink 1s infinite steps(2); }
+
+    @keyframes screenPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    @keyframes screenWave {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes screenBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.35; }
+    }
+
+    /* Gumb za spajanje */
+    .btn-main {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.25s ease, opacity 0.2s;
+      margin-bottom: 16px;
+    }
+
+    .btn-main:hover { box-shadow: 0 8px 24px rgba(56, 189, 248, 0.35); }
+    .btn-main:active { transform: scale(0.97); }
+    .btn-main:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Tabovi */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 9px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab.active {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .panel { display: none; animation: fadeUp 0.25s ease; }
+    .panel.active { display: block; }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      margin-top: 10px;
+    }
+
+    input[type="text"], input[type="range"] {
+      width: 100%;
+    }
+
+    input[type="text"] {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      color: #fff;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    input[type="text"]:focus { border-color: var(--accent); }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .color-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 10px;
+    }
+
+    input[type="color"] {
+      border: none;
+      width: 30px;
+      height: 30px;
+      background: none;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 11px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost:active { transform: scale(0.96); }
+
+    /* Pixel editor 16x8 */
+    .pixel-grid {
+      display: grid;
+      grid-template-columns: repeat(16, 1fr);
+      gap: 3px;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 8px;
+      border-radius: 12px;
+      margin: 8px 0 12px;
+      touch-action: none;
+    }
+
+    .px {
+      aspect-ratio: 1;
+      background: #111827;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: transform 0.08s;
+    }
+
+    .px:active { transform: scale(0.85); }
+
+    .footer-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .status {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      min-height: 18px;
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h2>ESP32-C6 Kontroler</h2>
-    <button id="btnConnect" onclick="spojiSe()">🔗 Spoji se na Bluetooth</button>
-
-    <input type="text" id="tekstInput" placeholder="Upiši poruku za displej..." disabled>
-    <button id="btnSend" onclick="posaljiPoruku()" disabled>📤 Pošalji poruku</button>
-
-    <div class="btn-row">
-      <button id="btnClock" class="btn-clock" onclick="pokreniSat()" disabled>🕒 Sat</button>
-      <button id="btnClear" class="btn-clear" onclick="ocistiEkran()" disabled>🧹 Očisti</button>
+  <div class="app">
+    <div class="header">
+      <div class="title">ESP32-C6 Studio</div>
+      <div class="badge"><span id="bleDot" class="dot"></span><span id="bleLabel">Offline</span></div>
     </div>
 
-    <p id="status">Status: Nije spojeno</p>
+    <div class="preview-wrap">
+      <div class="screen-label">
+        <span>Live pregled displeja</span>
+        <span id="modeLabel">TEKST</span>
+      </div>
+      <div id="previewScreen">ESP32-C6</div>
+    </div>
+
+    <button id="btnConnect" class="btn-main" onclick="spojiSe()">🔗 Spoji se na Bluetooth</button>
+
+    <div class="tabs">
+      <button class="tab active" onclick="otvoriTab('tekst', this)">✍️ Tekst</button>
+      <button class="tab" onclick="otvoriTab('gif', this)">✨ GIF</button>
+      <button class="tab" onclick="otvoriTab('editor', this)">🎨 Editor</button>
+    </div>
+
+    <!-- TAB 1: TEKST I BOJE -->
+    <div id="tab-tekst" class="panel active">
+      <label for="tekstInput">Poruka za displej</label>
+      <input type="text" id="tekstInput" placeholder="Upiši svoj tekst..." value="Pozdrav!" oninput="osvjeziPreview()">
+
+      <div class="row-2">
+        <div>
+          <label>Boja pozadine</label>
+          <div class="color-box">
+            <input type="color" id="bgColor" value="#000000" oninput="osvjeziPreview()">
+            <span id="bgHex" style="font-size:0.82rem;">#000000</span>
+          </div>
+        </div>
+        <div>
+          <label>Boja teksta</label>
+          <div class="color-box">
+            <input type="color" id="txtColor" value="#38bdf8" oninput="osvjeziPreview()">
+            <span id="txtHex" style="font-size:0.82rem;">#38bdf8</span>
+          </div>
+        </div>
+      </div>
+
+      <label for="txtSize">Veličina teksta: <span id="sizeVal">2</span></label>
+      <input type="range" id="txtSize" min="1" max="4" value="2" oninput="osvjeziPreview()">
+
+      <button class="btn-main" style="margin-top:14px; margin-bottom:0;" onclick="posaljiTekst()">📤 Pošalji na displej</button>
+    </div>
+
+    <!-- TAB 2: GIF / ANIMACIJE -->
+    <div id="tab-gif" class="panel">
+      <label>Odaberi živu animaciju / GIF za displej</label>
+      <div class="preset-grid">
+        <button class="btn-ghost" onclick="posaljiGif('srce', '❤️', 'anim-pulse')">❤️ Pulsirajuće srce</button>
+        <button class="btn-ghost" onclick="posaljiGif('vatra', '🔥', 'anim-wave')">🔥 Vatra</button>
+        <button class="btn-ghost" onclick="posaljiGif('matrix', '0101', 'anim-blink')">💚 Matrix kiša</button>
+        <button class="btn-ghost" onclick="posaljiGif('smile', '😎', 'anim-wave')">😎 Animirani smajlić</button>
+      </div>
+      <label style="margin-top:12px;">(Za vlastiti GIF preko BLE-a, najbolje ga je pretvoriti u niz frameova ili bitmapa na ESP32-C6.)</label>
+    </div>
+
+    <!-- TAB 3: PIXEL EDITOR -->
+    <div id="tab-editor" class="panel">
+      <label>Crtaj prstom (mreža 16×8)</label>
+      <div id="pixelGrid" class="pixel-grid"></div>
+      <div class="row-2">
+        <button class="btn-ghost" onclick="ocistiMrezu()">🗑️ Očisti crtež</button>
+        <button class="btn-main" style="margin:0;" onclick="posaljiCrtez()">🚀 Pošalji crtež</button>
+      </div>
+    </div>
+
+    <div class="footer-actions">
+      <button class="btn-ghost" onclick="pokreniSat()">🕒 Sat</button>
+      <button class="btn-ghost btn-danger" onclick="ocistiEkran()">🧹 Očisti displej</button>
+    </div>
+
+    <div id="status" class="status">Spremno. Klikni za Bluetooth spajanje.</div>
   </div>
 
   <script>
@@ -59,50 +412,124 @@
     const CHAR_UUID = "beb5483e-36e1-4688-b7f5-ea07361b26a8";
     let karakteristika = null;
 
-    function postaviKontrole(aktivno) {
-      document.getElementById("tekstInput").disabled = !aktivno;
-      document.getElementById("btnSend").disabled = !aktivno;
-      document.getElementById("btnClock").disabled = !aktivno;
-      document.getElementById("btnClear").disabled = !aktivno;
+    // Inicijalizacija 16x8 pixel editora
+    const pixelGrid = document.getElementById("pixelGrid");
+    const pixels = new Array(16 * 8).fill(0);
+    let isDrawing = false;
+
+    for (let i = 0; i < 16 * 8; i++) {
+      const cell = document.createElement("div");
+      cell.className = "px";
+      cell.dataset.index = i;
+      cell.addEventListener("pointerdown", () => {
+        isDrawing = true;
+        obojiPiksel(cell, i);
+      });
+      cell.addEventListener("pointerenter", () => {
+        if (isDrawing) obojiPiksel(cell, i);
+      });
+      pixelGrid.appendChild(cell);
+    }
+    window.addEventListener("pointerup", () => isDrawing = false);
+
+    function obojiPiksel(cell, idx) {
+      const boja = document.getElementById("txtColor").value;
+      pixels[idx] = pixels[idx] ? 0 : 1;
+      cell.style.background = pixels[idx] ? boja : "#111827";
+    }
+
+    function ocistiMrezu() {
+      pixels.fill(0);
+      document.querySelectorAll(".px").forEach(el => el.style.background = "#111827");
+    }
+
+    function otvoriTab(naziv, btn) {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + naziv).classList.add("active");
+      document.getElementById("modeLabel").innerText = naziv.toUpperCase();
+    }
+
+    function osvjeziPreview() {
+      const tekst = document.getElementById("tekstInput").value || " ";
+      const bg = document.getElementById("bgColor").value;
+      const fg = document.getElementById("txtColor").value;
+      const size = document.getElementById("txtSize").value;
+
+      document.getElementById("bgHex").innerText = bg;
+      document.getElementById("txtHex").innerText = fg;
+      document.getElementById("sizeVal").innerText = size;
+
+      const screen = document.getElementById("previewScreen");
+      screen.className = "";
+      screen.style.background = bg;
+      screen.style.color = fg;
+      screen.style.fontSize = (0.75 + size * 0.35) + "rem";
+      screen.innerText = tekst;
     }
 
     async function spojiSe() {
       try {
-        document.getElementById("status").innerText = "Tražim uređaj...";
+        setStatus("Tražim ESP32-C6...");
         const device = await navigator.bluetooth.requestDevice({
           filters: [{ services: [SERVICE_UUID] }]
         });
+
         device.addEventListener("gattserverdisconnected", () => {
           karakteristika = null;
-          postaviKontrole(false);
-          document.getElementById("status").innerText = "Status: Odspojeno";
+          document.getElementById("bleDot").classList.remove("online");
+          document.getElementById("bleLabel").innerText = "Offline";
+          setStatus("Odspojeno od uređaja.");
         });
 
         const server = await device.gatt.connect();
         const service = await server.getPrimaryService(SERVICE_UUID);
         karakteristika = await service.getCharacteristic(CHAR_UUID);
 
-        document.getElementById("status").innerText = "Spojeno na: " + device.name;
-        postaviKontrole(true);
+        document.getElementById("bleDot").classList.add("online");
+        document.getElementById("bleLabel").innerText = "Spojeno";
+        setStatus("Spojeno na: " + (device.name || "ESP32-C6"));
       } catch (err) {
-        document.getElementById("status").innerText = "Greška: " + err.message;
+        setStatus("Greška: " + err.message);
       }
     }
 
-    async function posaljiKomandu(komanda, opis) {
-      if (!karakteristika) return;
+    async function posaljiBLE(poruka, opis) {
+      if (!karakteristika) {
+        setStatus("Prvo se spoji na Bluetooth (gore).");
+        return;
+      }
       try {
-        await karakteristika.writeValue(new TextEncoder().encode(komanda));
-        document.getElementById("status").innerText = opis;
+        await karakteristika.writeValue(new TextEncoder().encode(poruka));
+        setStatus(opis);
       } catch (err) {
-        document.getElementById("status").innerText = "Greška pri slanju: " + err.message;
+        setStatus("Greška pri slanju: " + err.message);
       }
     }
 
-    function posaljiPoruku() {
+    function posaljiTekst() {
       const tekst = document.getElementById("tekstInput").value.trim();
-      if (!tekst) return;
-      posaljiKomandu("MSG:" + tekst, "Prikazujem poruku: " + tekst);
+      const bg = document.getElementById("bgColor").value;
+      const fg = document.getElementById("txtColor").value;
+      const size = document.getElementById("txtSize").value;
+      osvjeziPreview();
+      // Format: TXT:#pozadina|#tekst|velicina|poruka
+      posaljiBLE(`TXT:${bg}|${fg}|${size}|${tekst}`, `Poslano: ${tekst}`);
+    }
+
+    function posaljiGif(ime, emoji, animKlasa) {
+      const screen = document.getElementById("previewScreen");
+      screen.className = animKlasa;
+      screen.innerText = emoji;
+      document.getElementById("modeLabel").innerText = "GIF";
+      posaljiBLE(`GIF:${ime}`, `Pokrećem animaciju: ${ime}`);
+    }
+
+    function posaljiCrtez() {
+      // Šalje 16x8 niz nula i jedinica (128 znakova)
+      const mapa = pixels.join("");
+      posaljiBLE(`DRAW:${mapa}`, "Crtež poslan na displej!");
     }
 
     function pokreniSat() {
@@ -110,12 +537,25 @@
       const hh = String(sad.getHours()).padStart(2, "0");
       const mm = String(sad.getMinutes()).padStart(2, "0");
       const ss = String(sad.getSeconds()).padStart(2, "0");
-      posaljiKomandu(`CLOCK:${hh}:${mm}:${ss}`, `Sat sinkroniziran (${hh}:${mm}:${ss})`);
+      const screen = document.getElementById("previewScreen");
+      screen.className = "";
+      screen.innerText = `${hh}:${mm}:${ss}`;
+      document.getElementById("modeLabel").innerText = "SAT";
+      posaljiBLE(`CLOCK:${hh}:${mm}:${ss}`, `Sat sinkroniziran (${hh}:${mm}:${ss})`);
     }
 
     function ocistiEkran() {
-      posaljiKomandu("CLEAR", "Ekran očišćen");
+      const screen = document.getElementById("previewScreen");
+      screen.className = "";
+      screen.innerText = "";
+      posaljiBLE("CLEAR", "Displej očišćen.");
     }
+
+    function setStatus(txt) {
+      document.getElementById("status").innerText = txt;
+    }
+
+    osvjeziPreview();
   </script>
 </body>
 </html>
