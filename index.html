@@ -28,7 +28,7 @@
       overflow-x: hidden;
     }
 
-    /* === SVEMIRSKA POZADINA (FADE IN / FADE OUT MAGLICE) === */
+    /* === SVEMIRSKA POZADINA === */
     .space-bg {
       position: fixed;
       inset: 0;
@@ -176,6 +176,7 @@
       margin-bottom: 8px; display: flex; justify-content: space-between;
     }
 
+    /* UVIJEK HORIZONTALAN EKRANČIĆ */
     #previewScreen {
       width: 100%;
       height: 160px;
@@ -192,26 +193,27 @@
       padding: 0;
       overflow: hidden;
       position: relative;
-      transition: all 0.35s ease;
+      transition: background 0.3s ease, color 0.3s ease;
     }
 
-    /* Kad je odabrano VERTIKALNO, sam okvir displeja postaje uspravan! */
-    #previewScreen.screen-v {
-      width: 150px;
-      height: 240px;
-    }
-
-    #previewScreen img.gif-h,
-    #previewScreen img.gif-v {
+    /* Normalan GIF - popunjava cijeli horizontalni ekran */
+    #previewScreen img.gif-normal {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
 
-    /* Stvarna rotacija slike za 90° */
-    #previewScreen img.rot-90 {
-      transform: rotate(90deg) scale(1.6);
+    /* Rotirani GIF (90°) - mijenja širinu i visinu i puni cijeli horizontalni ekrančić */
+    #previewScreen img.gif-rot90 {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 160px;   /* jednako visini #previewScreen */
+      height: 400px;  /* veće od širine #previewScreen da sigurno pokrije rubove */
+      object-fit: cover;
+      transform: translate(-50%, -50%) rotate(90deg);
+      display: block;
     }
 
     /* === EFEKTI ZA TEKST === */
@@ -221,18 +223,8 @@
       word-break: break-word;
     }
 
-    .fx-ltr {
-      white-space: nowrap;
-      padding-left: 0;
-      animation: marqueeLTR 5.5s linear infinite;
-    }
-
-    .fx-rtl {
-      white-space: nowrap;
-      padding-left: 0;
-      animation: marqueeRTL 5.5s linear infinite;
-    }
-
+    .fx-ltr { white-space: nowrap; animation: marqueeLTR 5.5s linear infinite; }
+    .fx-rtl { white-space: nowrap; animation: marqueeRTL 5.5s linear infinite; }
     .fx-pulse { animation: fxPulse 1.3s ease-in-out infinite; }
     .fx-wave { animation: fxWave 2s ease-in-out infinite; }
     .fx-blink { animation: fxBlink 0.9s steps(2) infinite; }
@@ -242,27 +234,22 @@
       0% { transform: translateX(-110%); }
       100% { transform: translateX(110%); }
     }
-
     @keyframes marqueeRTL {
       0% { transform: translateX(110%); }
       100% { transform: translateX(-110%); }
     }
-
     @keyframes fxPulse {
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.16); }
     }
-
     @keyframes fxWave {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-10px); }
     }
-
     @keyframes fxBlink {
       0%, 49% { opacity: 1; }
       50%, 100% { opacity: 0.2; }
     }
-
     @keyframes fxGlow {
       from { text-shadow: 0 0 6px currentColor; }
       to { text-shadow: 0 0 22px currentColor, 0 0 36px currentColor; }
@@ -509,12 +496,8 @@
     </div>
 
     <div id="tab-gif" class="panel">
-      <label>Prikaz GIF-a na displeju</label>
-      <div class="row-2">
-        <button id="btnOrientH" class="btn-ghost btn-toggle active" onclick="postaviOrijentaciju('H')">↔️ Horizontalno</button>
-        <button id="btnOrientV" class="btn-ghost btn-toggle" onclick="postaviOrijentaciju('V')">↕️ Vertikalno</button>
-      </div>
-      <button id="btnRot90" class="btn-ghost btn-toggle" style="width:100%; margin-top:8px;" onclick="toggleRot90()">🔄 Rotiraj sliku za 90°</button>
+      <label>Prikaz GIF-a na horizontalnom displeju</label>
+      <button id="btnRot90" class="btn-ghost btn-toggle" style="width:100%;" onclick="toggleRot90()">🔄 Rotiraj sliku za 90° (puni ekran)</button>
       <label style="margin-top:12px;">Odaberi bilo koji GIF iz izbornika:</label>
       <button class="btn-main" style="margin-top:6px;" onclick="otvoriGifSheet()">🔍 Otvori GIF izbornik</button>
     </div>
@@ -558,25 +541,10 @@
     let trenutniUpit = "";
     let searchTimer = null;
 
-    let gifOrient = "H";
     let gifRot90 = false;
     let odabraniGifId = null;
     let odabraniGifUrl = null;
     let odabraniGifTitle = "";
-
-    function postaviOrijentaciju(orient) {
-      gifOrient = orient;
-      document.getElementById("btnOrientH").classList.toggle("active", orient === "H");
-      document.getElementById("btnOrientV").classList.toggle("active", orient === "V");
-
-      const screen = document.getElementById("previewScreen");
-      screen.classList.toggle("screen-v", orient === "V");
-
-      if (odabraniGifUrl) {
-        prikaziGifNaPreview();
-        upisiLog(`GIF_URL:${odabraniGifId}|${gifOrient}${gifRot90 ? "|R90" : ""}`);
-      }
-    }
 
     function toggleRot90() {
       gifRot90 = !gifRot90;
@@ -584,18 +552,21 @@
       if (btn) btn.classList.toggle("active", gifRot90);
       if (odabraniGifUrl) {
         prikaziGifNaPreview();
-        upisiLog(`GIF_URL:${odabraniGifId}|${gifOrient}${gifRot90 ? "|R90" : ""}`);
+        upisiLog(`GIF_URL:${odabraniGifId}|H${gifRot90 ? "|R90" : ""}`);
       }
     }
 
     function prikaziGifNaPreview() {
       const screen = document.getElementById("previewScreen");
       screen.style.background = "#000000";
-      screen.classList.toggle("screen-v", gifOrient === "V");
-      const klasa = (gifOrient === "H" ? "gif-h" : "gif-v") + (gifRot90 ? " rot-90" : "");
+      const klasa = gifRot90 ? "gif-rot90" : "gif-normal";
       screen.innerHTML = `<img src="${odabraniGifUrl}" alt="${odabraniGifTitle}" class="${klasa}">`;
-      document.getElementById("modeLabel").innerText =
-        (gifOrient === "H" ? "GIF (HOR)" : "GIF (VER)") + (gifRot90 ? " 90°" : "");
+      if (gifRot90) {
+        const img = screen.querySelector("img");
+        img.style.width = screen.clientHeight + "px";
+        img.style.height = screen.clientWidth + "px";
+      }
+      document.getElementById("modeLabel").innerText = gifRot90 ? "GIF (90°)" : "GIF (HOR)";
     }
 
     function otvoriGifSheet() {
@@ -653,128 +624,4 @@
         const html = data.data.map(g => {
           const preview = g.images.fixed_width.url;
           const title = (g.title || "GIF").replace(/'/g, "");
-          return `<div class="gif-item" onclick="odaberiGif('${g.id}', '${preview}', '${title}')">
-            <img src="${preview}" alt="${title}" loading="lazy">
-          </div>`;
-        }).join("");
-
-        if (append) {
-          grid.insertAdjacentHTML("beforeend", html);
-        } else {
-          grid.innerHTML = html;
-        }
-
-        btnMore.style.display = data.data.length === LIMIT ? "block" : "none";
-      } catch (err) {
-        if (!append) grid.innerHTML = `<div class="sheet-info">Greška pri učitavanju GIPHY-ja.</div>`;
-      }
-    }
-
-    function odaberiGif(id, url, title) {
-      odabraniGifId = id;
-      odabraniGifUrl = url;
-      odabraniGifTitle = title;
-      prikaziGifNaPreview();
-      upisiLog(`GIF_URL:${id}|${gifOrient}${gifRot90 ? "|R90" : ""}`);
-      zatvoriGifSheet();
-    }
-
-    // Pixel editor
-    const pixelGrid = document.getElementById("pixelGrid");
-    const pixels = new Array(16 * 8).fill(0);
-    let isDrawing = false;
-
-    for (let i = 0; i < 16 * 8; i++) {
-      const cell = document.createElement("div");
-      cell.className = "px";
-      cell.addEventListener("pointerdown", () => { isDrawing = true; obojiPiksel(cell, i); });
-      cell.addEventListener("pointerenter", () => { if (isDrawing) obojiPiksel(cell, i); });
-      pixelGrid.appendChild(cell);
-    }
-    window.addEventListener("pointerup", () => isDrawing = false);
-
-    function obojiPiksel(cell, idx) {
-      const boja = document.getElementById("txtColor").value;
-      pixels[idx] = pixels[idx] ? 0 : 1;
-      cell.style.background = pixels[idx] ? boja : "#111827";
-    }
-
-    function ocistiMrezu() {
-      pixels.fill(0);
-      document.querySelectorAll(".px").forEach(el => el.style.background = "#111827");
-    }
-
-    function otvoriTab(naziv, btn) {
-      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-      btn.classList.add("active");
-      document.getElementById("tab-" + naziv).classList.add("active");
-      document.getElementById("modeLabel").innerText = naziv.toUpperCase();
-    }
-
-    function osvjeziPreview() {
-      const tekst = document.getElementById("tekstInput").value || " ";
-      const bg = document.getElementById("bgColor").value;
-      const fg = document.getElementById("txtColor").value;
-      const size = Number(document.getElementById("txtSize").value);
-      const effect = document.getElementById("txtEffect").value;
-
-      document.getElementById("bgHex").innerText = bg;
-      document.getElementById("txtHex").innerText = fg;
-      document.getElementById("sizeVal").innerText = size;
-
-      const screen = document.getElementById("previewScreen");
-      screen.classList.remove("screen-v");
-      screen.style.background = bg;
-      screen.style.color = fg;
-
-      const velicine = [0.65, 0.9, 1.2, 1.55, 1.95, 2.4, 2.9, 3.45, 4.05, 4.7];
-      const klasa = effect !== "none" ? effect : "";
-      screen.innerHTML = `<span id="previewText" class="${klasa}" style="font-size:${velicine[size - 1]}rem;"></span>`;
-      document.getElementById("previewText").innerText = tekst;
-    }
-
-    function upisiLog(naredba) {
-      document.getElementById("bleLog").innerText = "BLE bi poslao: " + naredba;
-    }
-
-    function simulirajSlanjeTekst() {
-      const tekst = document.getElementById("tekstInput").value.trim();
-      const bg = document.getElementById("bgColor").value;
-      const fg = document.getElementById("txtColor").value;
-      const size = document.getElementById("txtSize").value;
-      const effect = document.getElementById("txtEffect").value;
-      osvjeziPreview();
-      upisiLog(`TXT:${bg}|${fg}|${size}|${effect}|${tekst}`);
-    }
-
-    function simulirajCrtez() { upisiLog(`DRAW:${pixels.join("")}`); }
-
-    function pokreniSat() {
-      const sad = new Date();
-      const hh = String(sad.getHours()).padStart(2, "0");
-      const mm = String(sad.getMinutes()).padStart(2, "0");
-      const ss = String(sad.getSeconds()).padStart(2, "0");
-      const screen = document.getElementById("previewScreen");
-      screen.classList.remove("screen-v");
-      screen.innerHTML = `<span style="font-size:2.2rem;">${hh}:${mm}:${ss}</span>`;
-      document.getElementById("modeLabel").innerText = "SAT";
-      upisiLog(`CLOCK:${hh}:${mm}:${ss}`);
-    }
-
-    function ocistiEkran() {
-      odabraniGifId = null;
-      odabraniGifUrl = null;
-      gifRot90 = false;
-      const btn = document.getElementById("btnRot90");
-      if (btn) btn.classList.remove("active");
-      const screen = document.getElementById("previewScreen");
-      screen.classList.remove("screen-v");
-      screen.innerHTML = "";
-      upisiLog("CLEAR");
-    }
-
-    osvjeziPreview();
-  </script>
-</body>
-</html>
+          return
