@@ -8,10 +8,10 @@
     :root {
       --accent: #38bdf8;
       --accent-2: #a855f7;
-      --card: rgba(12, 12, 16, 0.72);
-      --border: rgba(255, 255, 255, 0.16);
-      --text: #faf7f2;
-      --muted: #b8b8c2;
+      --card: rgba(8, 11, 22, 0.72);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f8fafc;
+      --muted: #94a3b8;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -23,13 +23,13 @@
       display: flex;
       justify-content: center;
       padding: 20px 14px 40px;
-      background-color: #070709;
+      background-color: #03040a;
       position: relative;
       overflow-x: hidden;
     }
 
-    /* === DINAMIČNA CANVAS POZADINA (VALOVI + BUBBLES + FADE IN/OUT BOJE) === */
-    #bgCanvas {
+    /* === ZVJEZDANO NEBO (CANVAS) === */
+    #starCanvas {
       position: fixed;
       inset: 0;
       width: 100%;
@@ -51,9 +51,9 @@
     }
 
     .demo-banner {
-      background: rgba(245, 185, 99, 0.14);
-      border: 1px solid rgba(245, 185, 99, 0.4);
-      color: #f8d396;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
       font-size: 0.78rem;
       text-align: center;
       padding: 8px 10px;
@@ -85,8 +85,8 @@
     }
 
     .preview-wrap {
-      background: rgba(6, 6, 9, 0.9);
-      border: 2px solid rgba(255, 255, 255, 0.22);
+      background: rgba(2, 6, 23, 0.9);
+      border: 2px solid rgba(56, 189, 248, 0.35);
       border-radius: 16px;
       padding: 12px;
       margin-bottom: 16px;
@@ -173,7 +173,7 @@
 
     .tabs {
       display: grid; grid-template-columns: repeat(3, 1fr);
-      gap: 6px; background: rgba(255, 255, 255, 0.06);
+      gap: 6px; background: rgba(255, 255, 255, 0.05);
       padding: 5px; border-radius: 14px; margin-bottom: 14px;
     }
 
@@ -182,23 +182,23 @@
       font-weight: 600; font-size: 0.85rem; padding: 9px 6px;
       border-radius: 10px; cursor: pointer;
     }
-    .tab.active { background: rgba(255, 255, 255, 0.16); color: #fff; }
+    .tab.active { background: rgba(255, 255, 255, 0.14); color: #fff; }
     .panel { display: none; }
     .panel.active { display: block; }
 
     label { display: block; font-size: 0.8rem; color: var(--muted); margin: 10px 0 6px; }
     input[type="text"], input[type="range"], select { width: 100%; }
     input[type="text"], select {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.07);
       border: 1px solid var(--border); color: #fff;
       border-radius: 12px; padding: 12px; font-size: 0.95rem; outline: none;
     }
-    select option { background: #121218; color: #fff; }
+    select option { background: #0f172a; color: #fff; }
 
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .color-box {
       display: flex; align-items: center; gap: 8px;
-      background: rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--border); border-radius: 12px; padding: 6px 10px;
     }
     input[type="color"] { border: none; width: 30px; height: 30px; background: none; cursor: pointer; }
@@ -211,24 +211,24 @@
     }
 
     .btn-ghost {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.07);
       border: 1px solid var(--border); color: #fff;
       padding: 11px; border-radius: 12px; font-weight: 600;
       font-size: 0.88rem; cursor: pointer;
     }
 
     .btn-toggle.active {
-      background: rgba(56, 189, 248, 0.25);
+      background: rgba(56, 189, 248, 0.22);
       border-color: var(--accent);
       color: #fff;
     }
 
     .pixel-grid {
       display: grid; grid-template-columns: repeat(16, 1fr);
-      gap: 3px; background: rgba(0, 0, 0, 0.45);
+      gap: 3px; background: rgba(0, 0, 0, 0.4);
       padding: 8px; border-radius: 12px; margin: 8px 0 12px; touch-action: none;
     }
-    .px { aspect-ratio: 1; background: #18181f; border-radius: 3px; cursor: pointer; }
+    .px { aspect-ratio: 1; background: #111827; border-radius: 3px; cursor: pointer; }
 
     .footer-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
     .btn-danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
@@ -253,8 +253,8 @@
 
     .gif-sheet {
       width: 100%; max-width: 480px; height: 85vh;
-      background: #101016;
-      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      background: #0f172a;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 24px 24px 0 0;
       padding: 12px 14px 16px;
       display: flex; flex-direction: column;
@@ -309,7 +309,7 @@
       min-height: 155px;
       border-radius: 12px;
       overflow: hidden;
-      background: #1a1a22;
+      background: #1e293b;
       cursor: pointer;
       border: 1px solid rgba(255, 255, 255, 0.1);
       flex-shrink: 0;
@@ -342,7 +342,7 @@
   </style>
 </head>
 <body>
-  <canvas id="bgCanvas"></canvas>
+  <canvas id="starCanvas"></canvas>
 
   <div class="app">
     <div class="demo-banner">🧪 TESTNI NAČIN — simulacija spojenog ESP32-C6</div>
@@ -443,133 +443,76 @@
   </div>
 
   <script>
-    // === DINAMIČNA POZADINA: VALOVI + BUBBLES + GLATKI FADE IN/OUT BOJA ===
+    // === ZVJEZDANO NEBO: ZVIJEZDE MIJENJAJU BOJU I IMAJU ODSJAJ (GLOW) ===
     (function() {
-      const canvas = document.getElementById("bgCanvas");
+      const canvas = document.getElementById("starCanvas");
       const ctx = canvas.getContext("2d");
-      let w, h, t = 0;
+      let w, h, stars = [];
 
       function resize() {
         w = canvas.width = window.innerWidth;
         h = canvas.height = window.innerHeight;
+        initStars();
       }
+
+      function initStars() {
+        const count = Math.min(130, Math.floor((w * h) / 6500));
+        stars = Array.from({ length: count }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 0.9 + Math.random() * 2.1,
+          hue: Math.random() * 360,
+          hueSpeed: 0.25 + Math.random() * 0.55,
+          twinklePhase: Math.random() * Math.PI * 2,
+          twinkleSpeed: 0.015 + Math.random() * 0.025,
+          vy: -0.05 - Math.random() * 0.1
+        }));
+      }
+
       window.addEventListener("resize", resize);
       resize();
 
-      // Plutajući mjehurići (bubbles)
-      const bubbles = Array.from({ length: 22 }, () => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        r: 18 + Math.random() * 58,
-        vy: 0.25 + Math.random() * 0.55,
-        swayAmp: 12 + Math.random() * 28,
-        swaySpeed: 0.004 + Math.random() * 0.008,
-        phase: Math.random() * Math.PI * 2,
-        alpha: 0.08 + Math.random() * 0.14
-      }));
-
-      // Pomoćna funkcija za glatko prelijevanje boja (fade in / fade out)
-      function lerpColor(c1, c2, f) {
-        return [
-          Math.round(c1[0] + (c2[0] - c1[0]) * f),
-          Math.round(c1[1] + (c2[1] - c1[1]) * f),
-          Math.round(c1[2] + (c2[2] - c1[2]) * f)
-        ];
-      }
-
-      // Paleta boja kroz koje pozadina glatko prolazi
-      const palette = [
-        [245, 185, 99],  // Zlatna
-        [56, 189, 248],  // Plava / cijan
-        [168, 85, 247],  // Ljubičasta
-        [236, 72, 153],  // Roza
-        [16, 185, 129]   // Smaragdno zelena
-      ];
-
       function draw() {
-        t += 0.008;
-
-        // Izračun trenutne boje s glatkim prijelazom (fade in / fade out)
-        const colorSpeed = t * 0.18;
-        const idx1 = Math.floor(colorSpeed) % palette.length;
-        const idx2 = (idx1 + 1) % palette.length;
-        const frac = colorSpeed - Math.floor(colorSpeed);
-        const rgb = lerpColor(palette[idx1], palette[idx2], frac);
-        const [r, g, b] = rgb;
-
-        // Tamna podloga s nježnim sjajem trenutne boje u sredini
-        const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.85);
-        bgGrad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.16)`);
-        bgGrad.addColorStop(1, "#070709");
-        ctx.fillStyle = "#070709";
-        ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = bgGrad;
+        // Duboka tamna pozadina noćnog neba
+        const bg = ctx.createRadialGradient(w * 0.5, h * 0.4, 10, w * 0.5, h * 0.5, Math.max(w, h) * 0.9);
+        bg.addColorStop(0, "#0b1024");
+        bg.addColorStop(1, "#020308");
+        ctx.fillStyle = bg;
         ctx.fillRect(0, 0, w, h);
 
-        // Valovite linije u trenutnoj boji
-        const lines = 22;
-        for (let i = 0; i < lines; i++) {
-          ctx.beginPath();
-          const alpha = 0.05 + (i / lines) * 0.24;
-          ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
-          ctx.lineWidth = 1.1;
-
-          for (let x = -20; x <= w + 20; x += 24) {
-            const nx = x / w;
-            const y =
-              h * 0.24 +
-              Math.sin(nx * 4.2 + t * 1.1 + i * 0.16) * (48 + i * 1.6) +
-              Math.cos(nx * 2.1 - t * 0.7) * 32;
-            if (x === -20) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-          ctx.stroke();
-
-          ctx.beginPath();
-          ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${alpha * 0.85})`;
-          for (let x = -20; x <= w + 20; x += 24) {
-            const nx = x / w;
-            const y =
-              h * 0.78 +
-              Math.cos(nx * 3.8 - t * 0.9 + i * 0.18) * (52 + i * 1.5) +
-              Math.sin(nx * 2.5 + t * 0.8) * 28;
-            if (x === -20) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-          ctx.stroke();
-        }
-
-        // Plutajući bubbles u trenutnoj boji
-        for (const bub of bubbles) {
-          bub.y -= bub.vy;
-          bub.phase += bub.swaySpeed;
-          const bx = bub.x + Math.sin(bub.phase) * bub.swayAmp;
-
-          if (bub.y + bub.r < -20) {
-            bub.y = h + bub.r + 20;
-            bub.x = Math.random() * w;
+        for (const s of stars) {
+          s.hue = (s.hue + s.hueSpeed) % 360;
+          s.twinklePhase += s.twinkleSpeed;
+          s.y += s.vy;
+          if (s.y < -10) {
+            s.y = h + 10;
+            s.x = Math.random() * w;
           }
 
-          const grad = ctx.createRadialGradient(
-            bx - bub.r * 0.3, bub.y - bub.r * 0.3, bub.r * 0.08,
-            bx, bub.y, bub.r
-          );
-          grad.addColorStop(0, `rgba(255, 255, 255, ${bub.alpha * 1.15})`);
-          grad.addColorStop(0.5, `rgba(${r}, ${g}, ${b}, ${bub.alpha * 0.75})`);
-          grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+          const pulse = 0.45 + 0.55 * Math.sin(s.twinklePhase);
+          const glowRadius = s.r * (4.5 + pulse * 3.5);
+
+          // Meki obojeni odsjaj (glow) oko svake zvjezdice
+          const grad = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, glowRadius);
+          grad.addColorStop(0, `hsla(${s.hue}, 95%, 88%, ${0.95 * pulse})`);
+          grad.addColorStop(0.28, `hsla(${s.hue}, 90%, 65%, ${0.55 * pulse})`);
+          grad.addColorStop(1, `hsla(${s.hue}, 90%, 55%, 0)`);
 
           ctx.beginPath();
-          ctx.arc(bx, bub.y, bub.r, 0, Math.PI * 2);
+          ctx.arc(s.x, s.y, glowRadius, 0, Math.PI * 2);
           ctx.fillStyle = grad;
           ctx.fill();
 
-          ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${bub.alpha * 1.25})`;
-          ctx.lineWidth = 0.85;
-          ctx.stroke();
+          // Svijetla jezgra zvijezde
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r * (0.7 + 0.3 * pulse), 0, Math.PI * 2);
+          ctx.fillStyle = `hsla(${s.hue}, 100%, 94%, ${0.85 + 0.15 * pulse})`;
+          ctx.fill();
         }
 
         requestAnimationFrame(draw);
       }
+
       draw();
     })();
 
@@ -705,12 +648,12 @@
     function obojiPiksel(cell, idx) {
       const boja = document.getElementById("txtColor").value;
       pixels[idx] = pixels[idx] ? 0 : 1;
-      cell.style.background = pixels[idx] ? boja : "#18181f";
+      cell.style.background = pixels[idx] ? boja : "#111827";
     }
 
     function ocistiMrezu() {
       pixels.fill(0);
-      document.querySelectorAll(".px").forEach(function(el) { el.style.background = "#18181f"; });
+      document.querySelectorAll(".px").forEach(function(el) { el.style.background = "#111827"; });
     }
 
     function otvoriTab(naziv, btn) {
