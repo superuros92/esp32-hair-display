@@ -99,12 +99,13 @@
     }
 
     #previewScreen {
-      width: 100%; height: 150px; border-radius: 10px;
+      width: 100%; height: 160px; border-radius: 10px;
       background: #000000; color: #38bdf8;
       display: flex; align-items: center; justify-content: center;
-      text-align: center; font-weight: 700; font-size: 1.35rem;
-      padding: 8px; overflow: hidden;
-      transition: background 0.35s ease, color 0.35s ease;
+      text-align: center; font-weight: 700; line-height: 1.05;
+      padding: 6px; overflow: hidden;
+      transition: background 0.3s ease, color 0.3s ease;
+      word-break: break-word;
     }
 
     #previewScreen img { max-width: 100%; max-height: 100%; border-radius: 6px; object-fit: contain; }
@@ -171,10 +172,10 @@
       color: #7dd3fc; word-break: break-all;
     }
 
-    /* === INSTAGRAM STIL GIF DRAWER (BOTTOM SHEET) === */
+    /* === INSTAGRAM STIL GIF DRAWER (NE SABIJANJA!) === */
     .gif-overlay {
       position: fixed; inset: 0;
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(0, 0, 0, 0.7);
       backdrop-filter: blur(4px);
       display: flex; align-items: flex-end; justify-content: center;
       opacity: 0; pointer-events: none;
@@ -184,11 +185,11 @@
     .gif-overlay.open { opacity: 1; pointer-events: auto; }
 
     .gif-sheet {
-      width: 100%; max-width: 460px; height: 82vh;
+      width: 100%; max-width: 480px; height: 85vh;
       background: #0f172a;
-      border-top: 1px solid rgba(255, 255, 255, 0.15);
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 24px 24px 0 0;
-      padding: 12px 16px 20px;
+      padding: 12px 14px 16px;
       display: flex; flex-direction: column;
       transform: translateY(100%);
       transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
@@ -196,13 +197,13 @@
     .gif-overlay.open .gif-sheet { transform: translateY(0); }
 
     .sheet-handle {
-      width: 42px; height: 5px; border-radius: 99px;
+      width: 44px; height: 5px; border-radius: 99px;
       background: rgba(255, 255, 255, 0.25);
-      margin: 0 auto 12px; cursor: pointer;
+      margin: 0 auto 12px; cursor: pointer; flex-shrink: 0;
     }
 
     .sheet-header {
-      display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-shrink: 0;
     }
 
     .sheet-search {
@@ -216,43 +217,60 @@
 
     .sheet-close {
       background: rgba(255, 255, 255, 0.08);
-      border: none; color: #fff;
+      border: none; color: #fff; flex-shrink: 0;
       width: 38px; height: 38px; border-radius: 50%;
       font-size: 1.1rem; cursor: pointer;
     }
 
-    .gif-grid {
+    .gif-scroll {
       flex: 1;
       overflow-y: auto;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      grid-auto-rows: 150px;
-      gap: 10px;
-      align-content: start;
-      padding-bottom: 24px;
       -webkit-overflow-scrolling: touch;
+      padding-bottom: 24px;
+    }
+
+    .gif-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px 0;
     }
 
     .gif-item {
+      width: 48.5%;
+      height: 155px;
+      min-height: 155px;
       border-radius: 12px;
       overflow: hidden;
       background: #1e293b;
       cursor: pointer;
-      height: 150px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      transition: transform 0.15s ease;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      flex-shrink: 0;
     }
-    .gif-item:active { transform: scale(0.95); }
+    .gif-item:active { transform: scale(0.96); }
     .gif-item img {
       width: 100%;
-      height: 100%;
+      height: 155px;
       object-fit: cover;
       display: block;
     }
 
+    .btn-more {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
     .sheet-info {
-      grid-column: 1 / -1; text-align: center;
-      color: var(--muted); font-size: 0.84rem; padding: 20px 10px;
+      width: 100%; text-align: center;
+      color: var(--muted); font-size: 0.85rem; padding: 24px 10px;
     }
   </style>
 </head>
@@ -300,8 +318,8 @@
         </div>
       </div>
 
-      <label for="txtSize">Veličina teksta: <span id="sizeVal">2</span></label>
-      <input type="range" id="txtSize" min="1" max="4" value="2" oninput="osvjeziPreview()">
+      <label for="txtSize">Veličina teksta: <span id="sizeVal">4</span> / 10</label>
+      <input type="range" id="txtSize" min="1" max="10" value="4" oninput="osvjeziPreview()">
 
       <button class="btn-main" onclick="simulirajSlanjeTekst()">📤 Simuliraj slanje na displej</button>
     </div>
@@ -336,19 +354,25 @@
         <input type="search" id="gifSearch" class="sheet-search" placeholder="Pretraži GIPHY (npr. cat, meme, fire)..." oninput="zakaziPretragu()">
         <button class="sheet-close" onclick="zatvoriGifSheet()">✕</button>
       </div>
-      <div id="gifGrid" class="gif-grid"></div>
+      <div class="gif-scroll">
+        <div id="gifGrid" class="gif-grid"></div>
+        <button id="btnMoreGifs" class="btn-more" style="display:none;" onclick="ucitajJosGifova()">➕ Učitaj još GIF-ova</button>
+      </div>
     </div>
   </div>
 
   <script>
     const GIPHY_API_KEY = "oh7G5Oi3VMTEaW4KWbENtpnId745TKns";
-
+    const LIMIT = 50;
+    let gifOffset = 0;
+    let trenutniUpit = "";
     let searchTimer = null;
 
     function otvoriGifSheet() {
       document.getElementById("gifOverlay").classList.add("open");
-      const q = document.getElementById("gifSearch").value.trim();
-      ucitajGifove(q);
+      trenutniUpit = document.getElementById("gifSearch").value.trim();
+      gifOffset = 0;
+      ucitajGifove(trenutniUpit, false);
     }
 
     function zatvoriGifSheet() {
@@ -362,37 +386,57 @@
     function zakaziPretragu() {
       clearTimeout(searchTimer);
       searchTimer = setTimeout(() => {
-        ucitajGifove(document.getElementById("gifSearch").value.trim());
+        trenutniUpit = document.getElementById("gifSearch").value.trim();
+        gifOffset = 0;
+        ucitajGifove(trenutniUpit, false);
       }, 350);
     }
 
-    async function ucitajGifove(upit) {
+    function ucitajJosGifova() {
+      gifOffset += LIMIT;
+      ucitajGifove(trenutniUpit, true);
+    }
+
+    async function ucitajGifove(upit, append) {
       const grid = document.getElementById("gifGrid");
-      grid.innerHTML = `<div class="sheet-info">Učitavam GIF-ove...</div>`;
+      const btnMore = document.getElementById("btnMoreGifs");
+
+      if (!append) {
+        grid.innerHTML = `<div class="sheet-info">Učitavam GIF-ove...</div>`;
+        btnMore.style.display = "none";
+      }
 
       const endpoint = upit
-        ? `https://api.giphy.com/v1/gifs/search?api_key=${GIPHY_API_KEY}&q=${encodeURIComponent(upit)}&limit=20&rating=g`
-        : `https://api.giphy.com/v1/gifs/trending?api_key=${GIPHY_API_KEY}&limit=20&rating=g`;
+        ? `https://api.giphy.com/v1/gifs/search?api_key=${GIPHY_API_KEY}&q=${encodeURIComponent(upit)}&limit=${LIMIT}&offset=${gifOffset}&rating=g`
+        : `https://api.giphy.com/v1/gifs/trending?api_key=${GIPHY_API_KEY}&limit=${LIMIT}&offset=${gifOffset}&rating=g`;
 
       try {
         const res = await fetch(endpoint);
         const data = await res.json();
 
         if (!data.data || data.data.length === 0) {
-          grid.innerHTML = `<div class="sheet-info">Nema rezultata za "${upit}".</div>`;
+          if (!append) grid.innerHTML = `<div class="sheet-info">Nema rezultata za "${upit}".</div>`;
+          btnMore.style.display = "none";
           return;
         }
 
-        grid.innerHTML = data.data.map(g => {
-          const preview = g.images.fixed_width_small.url;
-          const display = g.images.fixed_width.url;
+        const html = data.data.map(g => {
+          const preview = g.images.fixed_width.url;
           const title = (g.title || "GIF").replace(/'/g, "");
-          return `<div class="gif-item" onclick="odaberiGif('${g.id}', '${display}', '${title}')">
+          return `<div class="gif-item" onclick="odaberiGif('${g.id}', '${preview}', '${title}')">
             <img src="${preview}" alt="${title}" loading="lazy">
           </div>`;
         }).join("");
+
+        if (append) {
+          grid.insertAdjacentHTML("beforeend", html);
+        } else {
+          grid.innerHTML = html;
+        }
+
+        btnMore.style.display = data.data.length === LIMIT ? "block" : "none";
       } catch (err) {
-        grid.innerHTML = `<div class="sheet-info">Greška pri učitavanju GIPHY-ja.</div>`;
+        if (!append) grid.innerHTML = `<div class="sheet-info">Greška pri učitavanju GIPHY-ja.</div>`;
       }
     }
 
@@ -442,14 +486,16 @@
       const tekst = document.getElementById("tekstInput").value || " ";
       const bg = document.getElementById("bgColor").value;
       const fg = document.getElementById("txtColor").value;
-      const size = document.getElementById("txtSize").value;
+      const size = Number(document.getElementById("txtSize").value);
       document.getElementById("bgHex").innerText = bg;
       document.getElementById("txtHex").innerText = fg;
       document.getElementById("sizeVal").innerText = size;
       const screen = document.getElementById("previewScreen");
       screen.style.background = bg;
       screen.style.color = fg;
-      screen.style.fontSize = (0.75 + size * 0.35) + "rem";
+      // 10 veličina: od 0.65rem (malo) do 4.7rem (skoro preko cijelog ekrana)
+      const velicine = [0.65, 0.9, 1.2, 1.55, 1.95, 2.4, 2.9, 3.45, 4.05, 4.7];
+      screen.style.fontSize = velicine[size - 1] + "rem";
       screen.innerText = tekst;
     }
 
@@ -473,7 +519,9 @@
       const hh = String(sad.getHours()).padStart(2, "0");
       const mm = String(sad.getMinutes()).padStart(2, "0");
       const ss = String(sad.getSeconds()).padStart(2, "0");
-      document.getElementById("previewScreen").innerText = `${hh}:${mm}:${ss}`;
+      const screen = document.getElementById("previewScreen");
+      screen.style.fontSize = "2.2rem";
+      screen.innerText = `${hh}:${mm}:${ss}`;
       document.getElementById("modeLabel").innerText = "SAT";
       upisiLog(`CLOCK:${hh}:${mm}:${ss}`);
     }
