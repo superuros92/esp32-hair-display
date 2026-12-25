@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ESP32-C6 Displej</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      background: #121212;
+      color: #ffffff;
+      text-align: center;
+      padding: 25px;
+    }
+    .card {
+      max-width: 360px;
+      margin: 0 auto;
+      background: #1e1e1e;
+      padding: 20px;
+      border-radius: 14px;
+    }
+    input, button {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 14px;
+      margin-top: 10px;
+      font-size: 16px;
+      border-radius: 10px;
+      border: none;
+    }
+    input { background: #2c2c2c; color: white; }
+    button { background: #0078D7; color: white; font-weight: bold; cursor: pointer; }
+    button:disabled { background: #444; color: #888; cursor: not-allowed; }
+    .btn-row { display: flex; gap: 10px; margin-top: 10px; }
+    .btn-row button { margin-top: 0; }
+    .btn-clock { background: #2e7d32; }
+    .btn-clear { background: #c62828; }
+    #status { margin-top: 15px; font-size: 14px; color: #aaa; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>ESP32-C6 Kontroler</h2>
+    <button id="btnConnect" onclick="spojiSe()">🔗 Spoji se na Bluetooth</button>
+
+    <input type="text" id="tekstInput" placeholder="Upiši poruku za displej..." disabled>
+    <button id="btnSend" onclick="posaljiPoruku()" disabled>📤 Pošalji poruku</button>
+
+    <div class="btn-row">
+      <button id="btnClock" class="btn-clock" onclick="pokreniSat()" disabled>🕒 Sat</button>
+      <button id="btnClear" class="btn-clear" onclick="ocistiEkran()" disabled>🧹 Očisti</button>
+    </div>
+
+    <p id="status">Status: Nije spojeno</p>
+  </div>
+
+  <script>
+    const SERVICE_UUID = "4fafc201-1fb5-459e-8fcc-c5c9c331914b";
+    const CHAR_UUID = "beb5483e-36e1-4688-b7f5-ea07361b26a8";
+    let karakteristika = null;
+
+    function postaviKontrole(aktivno) {
+      document.getElementById("tekstInput").disabled = !aktivno;
+      document.getElementById("btnSend").disabled = !aktivno;
+      document.getElementById("btnClock").disabled = !aktivno;
+      document.getElementById("btnClear").disabled = !aktivno;
+    }
+
+    async function spojiSe() {
+      try {
+        document.getElementById("status").innerText = "Tražim uređaj...";
+        const device = await navigator.bluetooth.requestDevice({
+          filters: [{ services: [SERVICE_UUID] }]
+        });
+        device.addEventListener("gattserverdisconnected", () => {
+          karakteristika = null;
+          postaviKontrole(false);
+          document.getElementById("status").innerText = "Status: Odspojeno";
+        });
+
+        const server = await device.gatt.connect();
+        const service = await server.getPrimaryService(SERVICE_UUID);
+        karakteristika = await service.getCharacteristic(CHAR_UUID);
+
+        document.getElementById("status").innerText = "Spojeno na: " + device.name;
+        postaviKontrole(true);
+      } catch (err) {
+        document.getElementById("status").innerText = "Greška: " + err.message;
+      }
+    }
+
+    async function posaljiKomandu(komanda, opis) {
+      if (!karakteristika) return;
+      try {
+        await karakteristika.writeValue(new TextEncoder().encode(komanda));
+        document.getElementById("status").innerText = opis;
+      } catch (err) {
+        document.getElementById("status").innerText = "Greška pri slanju: " + err.message;
+      }
+    }
+
+    function posaljiPoruku() {
+      const tekst = document.getElementById("tekstInput").value.trim();
+      if (!tekst) return;
+      posaljiKomandu("MSG:" + tekst, "Prikazujem poruku: " + tekst);
+    }
+
+    function pokreniSat() {
+      const sad = new Date();
+      const hh = String(sad.getHours()).padStart(2, "0");
+      const mm = String(sad.getMinutes()).padStart(2, "0");
+      const ss = String(sad.getSeconds()).padStart(2, "0");
+      posaljiKomandu(`CLOCK:${hh}:${mm}:${ss}`, `Sat sinkroniziran (${hh}:${mm}:${ss})`);
+    }
+
+    function ocistiEkran() {
+      posaljiKomandu("CLEAR", "Ekran očišćen");
+    }
+  </script>
+</body>
+</html>
