@@ -28,7 +28,6 @@
       overflow-x: hidden;
     }
 
-    /* === SVEMIRSKA POZADINA === */
     .space-bg {
       position: fixed;
       inset: 0;
@@ -77,17 +76,14 @@
       0%, 100% { opacity: 0.15; transform: translate(0, 0) scale(1); }
       50% { opacity: 0.85; transform: translate(12%, 14%) scale(1.25); }
     }
-
     @keyframes fadeNebula2 {
       0%, 100% { opacity: 0.8; transform: translate(0, 0) scale(1.1); }
       50% { opacity: 0.1; transform: translate(-14%, -12%) scale(0.9); }
     }
-
     @keyframes fadeNebula3 {
       0%, 100% { opacity: 0.05; transform: translate(0, 0) scale(0.9); }
       50% { opacity: 0.75; transform: translate(-10%, 10%) scale(1.3); }
     }
-
     @keyframes fadeNebula4 {
       0%, 100% { opacity: 0.1; transform: translate(0, 0) scale(1); }
       50% { opacity: 0.65; transform: translate(8%, 16%) scale(1.2); }
@@ -176,7 +172,6 @@
       margin-bottom: 8px; display: flex; justify-content: space-between;
     }
 
-    /* UVIJEK HORIZONTALAN EKRANČIĆ */
     #previewScreen {
       width: 100%;
       height: 160px;
@@ -196,7 +191,6 @@
       transition: background 0.3s ease, color 0.3s ease;
     }
 
-    /* Normalan GIF - popunjava cijeli horizontalni ekran */
     #previewScreen img.gif-normal {
       width: 100%;
       height: 100%;
@@ -204,19 +198,15 @@
       display: block;
     }
 
-    /* Rotirani GIF (90°) - mijenja širinu i visinu i puni cijeli horizontalni ekrančić */
     #previewScreen img.gif-rot90 {
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 160px;   /* jednako visini #previewScreen */
-      height: 400px;  /* veće od širine #previewScreen da sigurno pokrije rubove */
       object-fit: cover;
       transform: translate(-50%, -50%) rotate(90deg);
       display: block;
     }
 
-    /* === EFEKTI ZA TEKST === */
     #previewText {
       display: inline-block;
       padding: 6px;
@@ -324,7 +314,6 @@
       color: #7dd3fc; word-break: break-all;
     }
 
-    /* === INSTAGRAM STIL GIF DRAWER === */
     .gif-overlay {
       position: fixed; inset: 0;
       background: rgba(0, 0, 0, 0.7);
@@ -519,7 +508,6 @@
     <div id="bleLog" class="log-box">BLE izlaz: (spremno za simulaciju)</div>
   </div>
 
-  <!-- INSTAGRAM STIL PADAJUĆI / ISKOČNI GIF IZBORNIK -->
   <div id="gifOverlay" class="gif-overlay" onclick="zatvoriAkoKlikVani(event)">
     <div class="gif-sheet">
       <div class="sheet-handle" onclick="zatvoriGifSheet()"></div>
@@ -552,7 +540,7 @@
       if (btn) btn.classList.toggle("active", gifRot90);
       if (odabraniGifUrl) {
         prikaziGifNaPreview();
-        upisiLog(`GIF_URL:${odabraniGifId}|H${gifRot90 ? "|R90" : ""}`);
+        upisiLog("GIF_URL:" + odabraniGifId + "|H" + (gifRot90 ? "|R90" : ""));
       }
     }
 
@@ -586,7 +574,7 @@
 
     function zakaziPretragu() {
       clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => {
+      searchTimer = setTimeout(function() {
         trenutniUpit = document.getElementById("gifSearch").value.trim();
         gifOffset = 0;
         ucitajGifove(trenutniUpit, false);
@@ -608,20 +596,139 @@
       }
 
       const endpoint = upit
-        ? `https://api.giphy.com/v1/gifs/search?api_key=${GIPHY_API_KEY}&q=${encodeURIComponent(upit)}&limit=${LIMIT}&offset=${gifOffset}&rating=g`
-        : `https://api.giphy.com/v1/gifs/trending?api_key=${GIPHY_API_KEY}&limit=${LIMIT}&offset=${gifOffset}&rating=g`;
+        ? "https://api.giphy.com/v1/gifs/search?api_key=" + GIPHY_API_KEY + "&q=" + encodeURIComponent(upit) + "&limit=" + LIMIT + "&offset=" + gifOffset + "&rating=g"
+        : "https://api.giphy.com/v1/gifs/trending?api_key=" + GIPHY_API_KEY + "&limit=" + LIMIT + "&offset=" + gifOffset + "&rating=g";
 
       try {
         const res = await fetch(endpoint);
         const data = await res.json();
 
         if (!data.data || data.data.length === 0) {
-          if (!append) grid.innerHTML = `<div class="sheet-info">Nema rezultata za "${upit}".</div>`;
+          if (!append) grid.innerHTML = `<div class="sheet-info">Nema rezultata.</div>`;
           btnMore.style.display = "none";
           return;
         }
 
-        const html = data.data.map(g => {
+        const html = data.data.map(function(g) {
           const preview = g.images.fixed_width.url;
           const title = (g.title || "GIF").replace(/'/g, "");
-          return
+          return `<div class="gif-item" onclick="odaberiGif('${g.id}', '${preview}', '${title}')">
+            <img src="${preview}" alt="${title}" loading="lazy">
+          </div>`;
+        }).join("");
+
+        if (append) {
+          grid.insertAdjacentHTML("beforeend", html);
+        } else {
+          grid.innerHTML = html;
+        }
+
+        btnMore.style.display = data.data.length === LIMIT ? "block" : "none";
+      } catch (err) {
+        if (!append) grid.innerHTML = `<div class="sheet-info">Greška pri učitavanju GIPHY-ja.</div>`;
+      }
+    }
+
+    function odaberiGif(id, url, title) {
+      odabraniGifId = id;
+      odabraniGifUrl = url;
+      odabraniGifTitle = title;
+      prikaziGifNaPreview();
+      upisiLog("GIF_URL:" + id + "|H" + (gifRot90 ? "|R90" : ""));
+      zatvoriGifSheet();
+    }
+
+    const pixelGrid = document.getElementById("pixelGrid");
+    const pixels = new Array(16 * 8).fill(0);
+    let isDrawing = false;
+
+    for (let i = 0; i < 16 * 8; i++) {
+      const cell = document.createElement("div");
+      cell.className = "px";
+      cell.addEventListener("pointerdown", function() { isDrawing = true; obojiPiksel(cell, i); });
+      cell.addEventListener("pointerenter", function() { if (isDrawing) obojiPiksel(cell, i); });
+      pixelGrid.appendChild(cell);
+    }
+    window.addEventListener("pointerup", function() { isDrawing = false; });
+
+    function obojiPiksel(cell, idx) {
+      const boja = document.getElementById("txtColor").value;
+      pixels[idx] = pixels[idx] ? 0 : 1;
+      cell.style.background = pixels[idx] ? boja : "#111827";
+    }
+
+    function ocistiMrezu() {
+      pixels.fill(0);
+      document.querySelectorAll(".px").forEach(function(el) { el.style.background = "#111827"; });
+    }
+
+    function otvoriTab(naziv, btn) {
+      document.querySelectorAll(".tab").forEach(function(t) { t.classList.remove("active"); });
+      document.querySelectorAll(".panel").forEach(function(p) { p.classList.remove("active"); });
+      btn.classList.add("active");
+      document.getElementById("tab-" + naziv).classList.add("active");
+      document.getElementById("modeLabel").innerText = naziv.toUpperCase();
+    }
+
+    function osvjeziPreview() {
+      const tekst = document.getElementById("tekstInput").value || " ";
+      const bg = document.getElementById("bgColor").value;
+      const fg = document.getElementById("txtColor").value;
+      const size = Number(document.getElementById("txtSize").value);
+      const effect = document.getElementById("txtEffect").value;
+
+      document.getElementById("bgHex").innerText = bg;
+      document.getElementById("txtHex").innerText = fg;
+      document.getElementById("sizeVal").innerText = size;
+
+      const screen = document.getElementById("previewScreen");
+      screen.style.background = bg;
+      screen.style.color = fg;
+
+      const velicine = [0.65, 0.9, 1.2, 1.55, 1.95, 2.4, 2.9, 3.45, 4.05, 4.7];
+      const klasa = effect !== "none" ? effect : "";
+      screen.innerHTML = `<span id="previewText" class="${klasa}" style="font-size:${velicine[size - 1]}rem;"></span>`;
+      document.getElementById("previewText").innerText = tekst;
+    }
+
+    function upisiLog(naredba) {
+      document.getElementById("bleLog").innerText = "BLE bi poslao: " + naredba;
+    }
+
+    function simulirajSlanjeTekst() {
+      const tekst = document.getElementById("tekstInput").value.trim();
+      const bg = document.getElementById("bgColor").value;
+      const fg = document.getElementById("txtColor").value;
+      const size = document.getElementById("txtSize").value;
+      const effect = document.getElementById("txtEffect").value;
+      osvjeziPreview();
+      upisiLog("TXT:" + bg + "|" + fg + "|" + size + "|" + effect + "|" + tekst);
+    }
+
+    function simulirajCrtez() { upisiLog("DRAW:" + pixels.join("")); }
+
+    function pokreniSat() {
+      const sad = new Date();
+      const hh = String(sad.getHours()).padStart(2, "0");
+      const mm = String(sad.getMinutes()).padStart(2, "0");
+      const ss = String(sad.getSeconds()).padStart(2, "0");
+      const screen = document.getElementById("previewScreen");
+      screen.innerHTML = `<span style="font-size:2.2rem;">${hh}:${mm}:${ss}</span>`;
+      document.getElementById("modeLabel").innerText = "SAT";
+      upisiLog("CLOCK:" + hh + ":" + mm + ":" + ss);
+    }
+
+    function ocistiEkran() {
+      odabraniGifId = null;
+      odabraniGifUrl = null;
+      gifRot90 = false;
+      const btn = document.getElementById("btnRot90");
+      if (btn) btn.classList.remove("active");
+      document.getElementById("previewScreen").innerHTML = "";
+      upisiLog("CLEAR");
+    }
+
+    osvjeziPreview();
+  </script>
+</body>
+</html>
