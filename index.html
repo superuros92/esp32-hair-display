@@ -8,8 +8,8 @@
     :root {
       --accent: #38bdf8;
       --accent-2: #a855f7;
-      --card: rgba(15, 23, 42, 0.78);
-      --border: rgba(255, 255, 255, 0.12);
+      --card: rgba(10, 14, 28, 0.72);
+      --border: rgba(255, 255, 255, 0.14);
       --text: #f8fafc;
       --muted: #94a3b8;
     }
@@ -23,27 +23,126 @@
       display: flex;
       justify-content: center;
       padding: 20px 14px 40px;
-      background: linear-gradient(135deg, #090d16, #17153b, #0f2942, #1e1b4b);
-      background-size: 300% 300%;
-      animation: bgFlow 14s ease infinite;
+      background-color: #03040b;
+      position: relative;
+      overflow-x: hidden;
     }
 
-    @keyframes bgFlow {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
+    /* === SVEMIRSKA POZADINA (FADE IN / FADE OUT MAGLICE) === */
+    .space-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 50%, #0b1026 0%, #03040b 100%);
+    }
+
+    .nebula {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .nebula-1 {
+      width: 65vw;
+      height: 65vw;
+      max-width: 520px;
+      max-height: 520px;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.55), transparent 70%);
+      top: -15%;
+      left: -15%;
+      animation: fadeNebula1 14s ease-in-out infinite;
+    }
+
+    .nebula-2 {
+      width: 70vw;
+      height: 70vw;
+      max-width: 560px;
+      max-height: 560px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.5), transparent 70%);
+      bottom: -15%;
+      right: -15%;
+      animation: fadeNebula2 18s ease-in-out infinite;
+    }
+
+    .nebula-3 {
+      width: 60vw;
+      height: 60vw;
+      max-width: 480px;
+      max-height: 480px;
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.42), transparent 70%);
+      top: 30%;
+      left: 20%;
+      animation: fadeNebula3 16s ease-in-out infinite;
+    }
+
+    .nebula-4 {
+      width: 55vw;
+      height: 55vw;
+      max-width: 440px;
+      max-height: 440px;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.35), transparent 70%);
+      top: 5%;
+      right: 10%;
+      animation: fadeNebula4 20s ease-in-out infinite;
+    }
+
+    @keyframes fadeNebula1 {
+      0%, 100% { opacity: 0.15; transform: translate(0, 0) scale(1); }
+      50% { opacity: 0.85; transform: translate(12%, 14%) scale(1.25); }
+    }
+
+    @keyframes fadeNebula2 {
+      0%, 100% { opacity: 0.8; transform: translate(0, 0) scale(1.1); }
+      50% { opacity: 0.1; transform: translate(-14%, -12%) scale(0.9); }
+    }
+
+    @keyframes fadeNebula3 {
+      0%, 100% { opacity: 0.05; transform: translate(0, 0) scale(0.9); }
+      50% { opacity: 0.75; transform: translate(-10%, 10%) scale(1.3); }
+    }
+
+    @keyframes fadeNebula4 {
+      0%, 100% { opacity: 0.1; transform: translate(0, 0) scale(1); }
+      50% { opacity: 0.65; transform: translate(8%, 16%) scale(1.2); }
+    }
+
+    /* Trepereće zvijezde */
+    .stars {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 15% 20%, rgba(255,255,255,0.9), transparent),
+        radial-gradient(1.5px 1.5px at 35% 65%, rgba(255,255,255,0.7), transparent),
+        radial-gradient(2px 2px at 70% 15%, rgba(255,255,255,0.85), transparent),
+        radial-gradient(1px 1px at 85% 45%, rgba(255,255,255,0.6), transparent),
+        radial-gradient(1.5px 1.5px at 50% 80%, rgba(255,255,255,0.8), transparent),
+        radial-gradient(2px 2px at 25% 88%, rgba(255,255,255,0.75), transparent),
+        radial-gradient(1px 1px at 60% 35%, rgba(255,255,255,0.7), transparent),
+        radial-gradient(1.5px 1.5px at 90% 85%, rgba(255,255,255,0.8), transparent);
+      background-size: 260px 260px;
+      animation: twinkle 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.35; }
+      100% { opacity: 0.95; }
     }
 
     .app {
       width: 100%;
       max-width: 430px;
       background: var(--card);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border: 1px solid var(--border);
       border-radius: 24px;
       padding: 20px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
     }
 
     .demo-banner {
@@ -103,12 +202,80 @@
       background: #000000; color: #38bdf8;
       display: flex; align-items: center; justify-content: center;
       text-align: center; font-weight: 700; line-height: 1.05;
-      padding: 6px; overflow: hidden;
+      padding: 0; overflow: hidden; position: relative;
       transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    /* GIF orijentacija unutar live pregleda */
+    #previewScreen img.gif-h {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    #previewScreen img.gif-v {
+      height: 100%;
+      width: auto;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* === EFEKTI ZA TEKST === */
+    #previewText {
+      display: inline-block;
+      padding: 6px;
       word-break: break-word;
     }
 
-    #previewScreen img { max-width: 100%; max-height: 100%; border-radius: 6px; object-fit: contain; }
+    .fx-ltr {
+      white-space: nowrap;
+      padding-left: 0;
+      animation: marqueeLTR 5.5s linear infinite;
+    }
+
+    .fx-rtl {
+      white-space: nowrap;
+      padding-left: 0;
+      animation: marqueeRTL 5.5s linear infinite;
+    }
+
+    .fx-pulse { animation: fxPulse 1.3s ease-in-out infinite; }
+    .fx-wave { animation: fxWave 2s ease-in-out infinite; }
+    .fx-blink { animation: fxBlink 0.9s steps(2) infinite; }
+    .fx-glow { animation: fxGlow 1.6s ease-in-out infinite alternate; }
+
+    @keyframes marqueeLTR {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(110%); }
+    }
+
+    @keyframes marqueeRTL {
+      0% { transform: translateX(110%); }
+      100% { transform: translateX(-110%); }
+    }
+
+    @keyframes fxPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.16); }
+    }
+
+    @keyframes fxWave {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes fxBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.2; }
+    }
+
+    @keyframes fxGlow {
+      from { text-shadow: 0 0 6px currentColor; }
+      to { text-shadow: 0 0 22px currentColor, 0 0 36px currentColor; }
+    }
 
     .tabs {
       display: grid; grid-template-columns: repeat(3, 1fr);
@@ -126,12 +293,13 @@
     .panel.active { display: block; }
 
     label { display: block; font-size: 0.8rem; color: var(--muted); margin: 10px 0 6px; }
-    input[type="text"], input[type="range"] { width: 100%; }
-    input[type="text"] {
+    input[type="text"], input[type="range"], select { width: 100%; }
+    input[type="text"], select {
       background: rgba(255, 255, 255, 0.07);
       border: 1px solid var(--border); color: #fff;
       border-radius: 12px; padding: 12px; font-size: 0.95rem; outline: none;
     }
+    select option { background: #0f172a; color: #fff; }
 
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .color-box {
@@ -155,6 +323,12 @@
       font-size: 0.88rem; cursor: pointer;
     }
 
+    .btn-toggle.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
     .pixel-grid {
       display: grid; grid-template-columns: repeat(16, 1fr);
       gap: 3px; background: rgba(0, 0, 0, 0.35);
@@ -172,7 +346,7 @@
       color: #7dd3fc; word-break: break-all;
     }
 
-    /* === INSTAGRAM STIL GIF DRAWER (NE SABIJANJA!) === */
+    /* === INSTAGRAM STIL GIF DRAWER === */
     .gif-overlay {
       position: fixed; inset: 0;
       background: rgba(0, 0, 0, 0.7);
@@ -275,6 +449,15 @@
   </style>
 </head>
 <body>
+  <!-- SVEMIRSKA POZADINA -->
+  <div class="space-bg">
+    <div class="nebula nebula-1"></div>
+    <div class="nebula nebula-2"></div>
+    <div class="nebula nebula-3"></div>
+    <div class="nebula nebula-4"></div>
+  </div>
+  <div class="stars"></div>
+
   <div class="app">
     <div class="demo-banner">🧪 TESTNI NAČIN — simulacija spojenog ESP32-C6</div>
 
@@ -288,7 +471,7 @@
         <span>Live pregled displeja</span>
         <span id="modeLabel">TEKST</span>
       </div>
-      <div id="previewScreen">Pozdrav!</div>
+      <div id="previewScreen"><span id="previewText">Pozdrav!</span></div>
     </div>
 
     <div class="tabs">
@@ -321,12 +504,28 @@
       <label for="txtSize">Veličina teksta: <span id="sizeVal">4</span> / 10</label>
       <input type="range" id="txtSize" min="1" max="10" value="4" oninput="osvjeziPreview()">
 
+      <label for="txtEffect">Efekt teksta</label>
+      <select id="txtEffect" onchange="osvjeziPreview()">
+        <option value="none">Mirno (bez efekta)</option>
+        <option value="fx-ltr">➡️ Kruži: Lijevo → Desno</option>
+        <option value="fx-rtl">⬅️ Kruži: Desno → Lijevo</option>
+        <option value="fx-pulse">💓 Pulsiranje</option>
+        <option value="fx-wave">🌊 Val (gore-dolje)</option>
+        <option value="fx-blink">⚡ Treperenje</option>
+        <option value="fx-glow">🌈 Neon sjaj</option>
+      </select>
+
       <button class="btn-main" onclick="simulirajSlanjeTekst()">📤 Simuliraj slanje na displej</button>
     </div>
 
     <div id="tab-gif" class="panel">
-      <label>Odaberi bilo koji GIF iz izbornika (kao na Instagramu):</label>
-      <button class="btn-main" onclick="otvoriGifSheet()">🔍 Otvori GIF izbornik</button>
+      <label>Prikaz GIF-a na displeju</label>
+      <div class="row-2">
+        <button id="btnOrientH" class="btn-ghost btn-toggle active" onclick="postaviOrijentaciju('H')">↔️ Horizontalno</button>
+        <button id="btnOrientV" class="btn-ghost btn-toggle" onclick="postaviOrijentaciju('V')">↕️ Vertikalno</button>
+      </div>
+      <label style="margin-top:12px;">Odaberi bilo koji GIF iz izbornika:</label>
+      <button class="btn-main" style="margin-top:6px;" onclick="otvoriGifSheet()">🔍 Otvori GIF izbornik</button>
     </div>
 
     <div id="tab-editor" class="panel">
@@ -367,6 +566,30 @@
     let gifOffset = 0;
     let trenutniUpit = "";
     let searchTimer = null;
+
+    let gifOrient = "H";
+    let odabraniGifId = null;
+    let odabraniGifUrl = null;
+    let odabraniGifTitle = "";
+
+    function postaviOrijentaciju(orient) {
+      gifOrient = orient;
+      document.getElementById("btnOrientH").classList.toggle("active", orient === "H");
+      document.getElementById("btnOrientV").classList.toggle("active", orient === "V");
+
+      if (odabraniGifUrl) {
+        prikaziGifNaPreview();
+        upisiLog(`GIF_URL:${odabraniGifId}|${gifOrient}`);
+      }
+    }
+
+    function prikaziGifNaPreview() {
+      const screen = document.getElementById("previewScreen");
+      screen.style.background = "#000000";
+      const klasa = gifOrient === "H" ? "gif-h" : "gif-v";
+      screen.innerHTML = `<img src="${odabraniGifUrl}" alt="${odabraniGifTitle}" class="${klasa}">`;
+      document.getElementById("modeLabel").innerText = gifOrient === "H" ? "GIF (HOR)" : "GIF (VER)";
+    }
 
     function otvoriGifSheet() {
       document.getElementById("gifOverlay").classList.add("open");
@@ -441,11 +664,11 @@
     }
 
     function odaberiGif(id, url, title) {
-      const screen = document.getElementById("previewScreen");
-      screen.style.background = "#000000";
-      screen.innerHTML = `<img src="${url}" alt="${title}">`;
-      document.getElementById("modeLabel").innerText = "GIF";
-      upisiLog(`GIF_URL:${id}`);
+      odabraniGifId = id;
+      odabraniGifUrl = url;
+      odabraniGifTitle = title;
+      prikaziGifNaPreview();
+      upisiLog(`GIF_URL:${id}|${gifOrient}`);
       zatvoriGifSheet();
     }
 
@@ -487,16 +710,20 @@
       const bg = document.getElementById("bgColor").value;
       const fg = document.getElementById("txtColor").value;
       const size = Number(document.getElementById("txtSize").value);
+      const effect = document.getElementById("txtEffect").value;
+
       document.getElementById("bgHex").innerText = bg;
       document.getElementById("txtHex").innerText = fg;
       document.getElementById("sizeVal").innerText = size;
+
       const screen = document.getElementById("previewScreen");
       screen.style.background = bg;
       screen.style.color = fg;
-      // 10 veličina: od 0.65rem (malo) do 4.7rem (skoro preko cijelog ekrana)
+
       const velicine = [0.65, 0.9, 1.2, 1.55, 1.95, 2.4, 2.9, 3.45, 4.05, 4.7];
-      screen.style.fontSize = velicine[size - 1] + "rem";
-      screen.innerText = tekst;
+      const klasa = effect !== "none" ? effect : "";
+      screen.innerHTML = `<span id="previewText" class="${klasa}" style="font-size:${velicine[size - 1]}rem;"></span>`;
+      document.getElementById("previewText").innerText = tekst;
     }
 
     function upisiLog(naredba) {
@@ -508,8 +735,9 @@
       const bg = document.getElementById("bgColor").value;
       const fg = document.getElementById("txtColor").value;
       const size = document.getElementById("txtSize").value;
+      const effect = document.getElementById("txtEffect").value;
       osvjeziPreview();
-      upisiLog(`TXT:${bg}|${fg}|${size}|${tekst}`);
+      upisiLog(`TXT:${bg}|${fg}|${size}|${effect}|${tekst}`);
     }
 
     function simulirajCrtez() { upisiLog(`DRAW:${pixels.join("")}`); }
@@ -520,14 +748,15 @@
       const mm = String(sad.getMinutes()).padStart(2, "0");
       const ss = String(sad.getSeconds()).padStart(2, "0");
       const screen = document.getElementById("previewScreen");
-      screen.style.fontSize = "2.2rem";
-      screen.innerText = `${hh}:${mm}:${ss}`;
+      screen.innerHTML = `<span style="font-size:2.2rem;">${hh}:${mm}:${ss}</span>`;
       document.getElementById("modeLabel").innerText = "SAT";
       upisiLog(`CLOCK:${hh}:${mm}:${ss}`);
     }
 
     function ocistiEkran() {
-      document.getElementById("previewScreen").innerText = "";
+      odabraniGifId = null;
+      odabraniGifUrl = null;
+      document.getElementById("previewScreen").innerHTML = "";
       upisiLog("CLEAR");
     }
 
