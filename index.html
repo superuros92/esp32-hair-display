@@ -16,7 +16,7 @@ p,label{color:var(--muted);font-size:.9rem}
 .device{background:#27302f;padding:14px;border-radius:22px;margin:16px 0}
 #screen{position:relative;aspect-ratio:320/172;overflow:hidden;border-radius:8px;background:#000}
 #screen canvas,#screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#screen img.rot{inset:auto;left:50%;top:50%;width:53.75%;height:186%;transform:translate(-50%,-50%) rotate(90deg)}
+#screen img.rot{inset:auto;left:50%;top:50%;width:53.75%;height:186%;transform:translate(-50%,-50%) rotate(90deg) scale(var(--g,1))}
 section{background:var(--card);border-radius:18px;padding:18px}
 nav,.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 nav{margin-bottom:12px}nav button{flex:1}
@@ -33,46 +33,75 @@ input[type=color]{width:48px;height:40px;padding:4px}
 #gifs{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:320px;overflow:auto}
 #gifs img{width:100%;height:110px;object-fit:cover;border-radius:8px;cursor:pointer;display:block}
 #log{margin-top:14px;font-size:.8rem;color:var(--muted);word-break:break-all}
+body::before,body::after{content:"";position:fixed;z-index:-1;width:70vmax;height:70vmax;border-radius:50%;background:radial-gradient(circle,#7fa99655,transparent 65%);top:-25vmax;left:-25vmax;animation:drift 28s ease-in-out infinite alternate}
+body::after{background:radial-gradient(circle,#8ca6c455,transparent 65%);top:auto;left:auto;bottom:-25vmax;right:-25vmax;animation-duration:36s;animation-direction:alternate-reverse}
+@keyframes drift{to{transform:translate(12vmax,8vmax) scale(1.15)}}
+@media(prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
+#screen img{transform:scale(var(--g,1))}
+input[type=range]{display:none}
+.choice{display:flex;gap:6px;margin-top:4px}.choice button{flex:1;padding:9px 4px}
+details{margin-top:12px}summary{cursor:pointer;font-weight:600;padding:8px 0}
+#bar{position:sticky;bottom:0;padding:12px 0;background:var(--bg)}#go{padding:14px}
+#icons button{display:grid;justify-items:center;gap:4px;font-size:.8rem}#icons canvas{width:40px;height:40px;image-rendering:pixelated}
 </style>
 </head>
 <body>
 <main>
 <h1>ESP32 Studio</h1>
 <p>Testni način: ništa se ne šalje, naredbe se samo ispisuju.</p>
+<p id="state">Nije spojeno</p>
+<p id="help">Odaberi, pogledaj na kopči, pa pošalji. <button id="ok">Jasno</button></p>
 <div class="device"><div id="screen"><canvas id="view" width="320" height="172"></canvas><img id="gif" alt="" hidden></div></div>
 
-<nav>
-<button class="on" data-tab="text">Tekst</button><button data-tab="gif">GIF</button><button data-tab="draw">Crtež</button>
-</nav>
+<nav><button class="on" data-tab="ready">Gotovo</button><button data-tab="text">Napiši</button><button data-tab="draw">Nacrtaj</button></nav>
 
 <section>
-<div class="pane" id="p-text">
-<input type="text" id="msg" value="Pozdrav!" maxlength="80" aria-label="Poruka">
-<div class="row"><label>Tekst <input type="color" id="fg" value="#b8e0cd"></label><label>Pozadina <input type="color" id="bg" value="#101817"></label></div>
-<label>Veličina<input type="range" id="size" min="16" max="90" value="40"></label>
-<select id="fx" aria-label="Efekt"><option value="">Mirno</option><option value="scroll">Klizanje</option><option value="wave">Lagani val</option><option value="pulse">Disanje</option></select>
-<button class="main" id="sendText">Pošalji tekst</button>
-</div>
-
-<div class="pane" id="p-gif" hidden>
+<div class="pane" id="p-ready">
+<p>Gotovi stilovi</p><div class="row" id="icons"></div>
+<p>Raspoloženje</p><div class="row" id="moods"></div>
+<details id="gifbox"><summary>GIF-ovi</summary><div class="pane">
 <input type="search" id="q" placeholder="Pretraži GIF-ove" aria-label="Pretraži GIF-ove">
 <button id="rot">Rotiraj za 90°</button>
+<label>Veličina GIF-a<span id="gsizeVal" hidden></span><input type="range" id="gsize" min="30" max="150" value="100"></label>
 <p id="gifInfo"></p>
 <div id="gifs"></div>
 <button id="more" hidden>Učitaj još</button>
 <p>Powered by GIPHY</p>
+</div></details>
+<details id="more1"><summary>Outfit, prijateljice i izlasci</summary><div class="pane"><p>Uskladi s outfitom</p>
+<div class="row"><input type="color" id="outfit" value="#c3b1e1" aria-label="Boja odjeće"><button data-pat="dots">Točkice</button><button data-pat="stripes">Pruge</button><button data-pat="checks">Kockice</button></div>
+<p>Kopče za prijateljice (polovice srca)</p>
+<div class="row"><button data-half="0">Moja: lijeva</button><button data-half="1">Njezina: desna</button></div>
+<p>Izlazak ili koncert</p>
+<input type="text" id="name" placeholder="Upiši ime" maxlength="20" aria-label="Ime">
+<button id="party">Pokreni koncertni način</button>
+<button id="nod">Simuliraj kimanje glavom</button>
+
+</div></details>
+</div>
+<div class="pane" id="p-text" hidden>
+<input type="text" id="msg" value="Pozdrav!" maxlength="80" aria-label="Poruka">
+<div class="row" id="combos"></div>
+<div class="row"><label>Tekst <input type="color" id="fg" value="#b8e0cd"></label><label>Pozadina <input type="color" id="bg" value="#101817"></label></div>
+<label>Veličina<input type="range" id="size" min="16" max="90" value="40"></label>
+<select id="fx" aria-label="Efekt"><option value="">Mirno</option><option value="left">Klizanje ulijevo</option><option value="right">Klizanje udesno</option><option value="wave">Lagani val</option><option value="pulse">Disanje</option><option value="party">Koncert</option></select>
+<label>Brzina klizanja<input type="range" id="speed" min="3" max="20" value="8"></label>
+
 </div>
 
 <div class="pane" id="p-draw" hidden>
 <canvas id="draw" width="320" height="170" aria-label="Mreža za crtanje"></canvas>
 <div class="row" id="colors"><input type="color" id="pick" value="#ffffff" aria-label="Druga boja"></div>
 <div class="row"><button id="pen" class="on">Olovka</button><button id="erase">Gumica</button><button id="fill">Kantica</button><button id="undo">Poništi</button><button id="wipe">Obriši sve</button></div>
-<button class="main" id="sendDraw">Pošalji crtež</button>
+<button id="share">Kopiraj link crteža</button>
 </div>
 </section>
 
+<details id="settings"><summary>Postavke</summary><div class="pane"><label>Svjetlina displeja<input type="range" id="bright" min="20" max="100" value="100"></label>
 <div class="row" style="margin-top:12px"><button id="clock">Sat</button><button id="clear">Očisti displej</button></div>
+<button id="conn">Spoji kopču</button></div></details>
 <div id="log" role="status">Spremno.</div>
+<div id="bar"><button class="main" id="go">Pošalji na kopču</button></div>
 </main>
 
 <script>
@@ -82,7 +111,14 @@ const view = $("view").getContext("2d");
 let mode = "text";
 
 // Jedino mjesto koje ćemo kasnije zamijeniti Bluetooth slanjem
-function send(cmd){ $("log").textContent = "Poslalo bi se: " + cmd; }
+let connected = false, saving;
+function send(){ clearTimeout(saving); $("log").textContent = "Pregled je spreman. Dodirni Pošalji."; }
+function transmit(cmd){
+  clearTimeout(saving);
+  if(!connected){ $("log").textContent = "Najprije spoji kopču. Naredba nije poslana: " + cmd; return; }
+  $("log").textContent = "Šaljem…";
+  saving = setTimeout(()=> $("log").textContent = "Spremljeno na displej (simulacija): " + cmd, 700);
+}
 
 /* Crtež: 32 x 17 polja */
 const COLS = 32, ROWS = 17, S = 10;
@@ -159,24 +195,27 @@ function render(t){
   let size = isClock ? 56 : +$("size").value;
   if(fx==="pulse") size *= 1 + Math.sin(t/600)*.08;
   view.font = `800 ${size}px Nunito, sans-serif`;
-  view.fillStyle = $("fg").value;
+  view.fillStyle = fx==="party" ? `hsl(${t/8%360} 80% 70%)` : $("fg").value;
+  if(fx==="party") size *= 1 + Math.abs(Math.sin(t/250))*.12;
+  view.font = `800 ${size}px Nunito, sans-serif`;
   view.textAlign = "center"; view.textBaseline = "middle";
   const w = view.measureText(text).width;
   let x = 160, y = 86;
-  if(fx==="scroll") x = 320 + w/2 - (t/12 % (320+w));
+  const move = t * $("speed").value / 100 % (320+w);
+  if(fx==="left") x = 320 + w/2 - move;
+  if(fx==="right") x = move - w/2;
   if(fx==="wave") y += Math.sin(t/450)*14;
   view.fillText(text,x,y);
 }
 
 function show(m){ mode = m; $("gif").hidden = m!=="gif" || !$("gif").src; }
-["msg","fg","bg","size","fx"].forEach(id=>$(id).addEventListener("input", ()=>show("text")));
+["msg","fg","bg","size","fx","speed"].forEach(id=>$(id).addEventListener("input", ()=>show("text")));
 
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick = ()=>{
   const tab = b.dataset.tab;
   document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on", x===b));
   document.querySelectorAll(".pane").forEach(p=>p.hidden = p.id!=="p-"+tab);
-  show(tab);
-  if(tab==="gif" && !$("gifs").children.length) loadGifs(false);
+  if(tab!=="ready") show(tab);
 });
 
 /* GIPHY */
@@ -195,7 +234,7 @@ async function loadGifs(append){
     data.forEach(g=>{
       const img = document.createElement("img");
       img.src = g.images.fixed_width.url; img.alt = g.title; img.loading = "lazy";
-      img.onclick = ()=>{ $("gif").src = img.src; show("gif"); send("GIF:"+g.id+($("gif").className ? "|R90" : "")); };
+      img.onclick = ()=>{ $("gif").src = img.src; show("gif"); send("GIF:"+g.id+"|"+$("gsize").value+($("gif").className ? "|R90" : "")); };
       $("gifs").append(img);
     });
     offset += data.length;
@@ -210,10 +249,142 @@ $("more").onclick = ()=>loadGifs(true);
 $("rot").onclick = ()=>{ $("rot").classList.toggle("on", $("gif").classList.toggle("rot")); };
 
 /* Naredbe */
-$("sendText").onclick = ()=>{ show("text"); send(["TXT",$("bg").value,$("fg").value,$("size").value,$("fx").value||"none",$("msg").value].join("|")); };
-$("sendDraw").onclick = ()=>{ show("draw"); send("DRAW:" + px.map(c=>c ? c.slice(1) : "0").join(",")); };
 $("clock").onclick = ()=>{ show("clock"); send("CLOCK:" + new Date().toLocaleTimeString("hr-HR")); };
 $("clear").onclick = ()=>{ show("off"); send("CLEAR"); };
+
+/* Veličina GIF-a i svjetlina */
+function applySliders(){
+  $("gif").style.setProperty("--g", $("gsize").value/100);
+  $("gsizeVal").textContent = $("gsize").value;
+  $("screen").style.filter = `brightness(${$("bright").value}%)`;
+}
+$("gsize").oninput = ()=>{ applySliders(); send("GIFSIZE:"+$("gsize").value); };
+$("bright").oninput = ()=>{ applySliders(); send("BRIGHT:"+$("bright").value); };
+
+/* Pamćenje postavki i crteža */
+const IDS = ["msg","fg","bg","size","fx","speed","gsize","bright"];
+try{
+  const d = JSON.parse(localStorage.getItem("esp32studio"));
+  if(d){ IDS.forEach(id=>{ if(d[id]!==undefined) $(id).value = d[id]; }); if(d.px) px = d.px; }
+}catch(e){}
+addEventListener("pagehide", ()=>{
+  const d = {px}; IDS.forEach(id=>d[id] = $(id).value);
+  try{ localStorage.setItem("esp32studio", JSON.stringify(d)); }catch(e){}
+});
+
+applySliders();
+/* Stilovi */
+const ICONS = {
+  "Srce":["#e8a0a0","01100110","11111111","11111111","11111111","01111110","00111100","00011000","00000000"],
+  "Zvijezda":["#e8cf9a","00011000","00011000","11111111","01111110","00111100","01111110","01100110","11000011"],
+  "Mašnica":["#f0b6cf","00000000","11000011","11100111","11111111","11111111","11100111","11011011","00100100"],
+  "Leptir":["#9fc3e0","11000011","11100111","11111111","01111110","00111100","01111110","11100111","11000011"],
+  "Plamen":["#f0a870","00010000","00011000","00111000","00111100","01111110","11111111","11100111","01111110"]
+};
+function design(fn){
+  save();
+  px = px.map((_,i)=>fn(i%COLS, Math.floor(i/COLS)));
+  paintPad(); show("draw"); send("DRAW: novi stil");
+}
+function icon(name, half){
+  const [c,...rows] = ICONS[name];
+  design((x,y)=>{
+    const ix = Math.floor((x-8)/2), iy = Math.floor((y-.5)/2);
+    if(half!==undefined && (ix<4 ? 0 : 1)!==half) return null;
+    return rows[iy]?.[ix]==="1" ? c : null;
+  });
+}
+function button(box, label, fn){
+  const b = document.createElement("button"); b.textContent = label; b.onclick = fn; $(box).append(b);
+}
+Object.entries(ICONS).forEach(([n,[c,...rows]])=>{
+  button("icons", n, ()=>icon(n));
+  const t = document.createElement("canvas"); t.width = t.height = 8;
+  const g = t.getContext("2d"); g.fillStyle = "#101817"; g.fillRect(0,0,8,8); g.fillStyle = c;
+  rows.forEach((row,y)=>[...row].forEach((v,x)=>{ if(v==="1") g.fillRect(x,y,1,1); }));
+  $("icons").lastChild.prepend(t);
+});
+function message(text, colorHex, fx){
+  $("msg").value = text; $("fg").value = colorHex; $("fx").value = fx;
+  show("text"); send("TXT:" + colorHex + "|" + fx + "|" + text);
+}
+button("moods","Dobre volje",()=>message("Dobre volje :)","#e8cf9a","wave"));
+button("moods","Ne diraj",()=>message("Ne diraj","#e8a0a0","pulse"));
+button("moods","Gladna",()=>message("Gladna!","#a9d3b4","left"));
+const PATTERNS = {dots:(x,y)=>x%4===1&&y%4===1, stripes:(x,y)=>(x+y)%6<3, checks:(x,y)=>(Math.floor(x/4)+Math.floor(y/4))%2===0};
+document.querySelectorAll("[data-pat]").forEach(b=>b.onclick = ()=>design((x,y)=>PATTERNS[b.dataset.pat](x,y) ? $("outfit").value : null));
+document.querySelectorAll("[data-half]").forEach(b=>b.onclick = ()=>icon("Srce", +b.dataset.half));
+$("party").onclick = ()=>message($("name").value.trim() || "PARTY", "#ffffff", "party");
+$("nod").onclick = ()=>$("view").animate([{transform:"translateY(0)"},{transform:"translateY(12px) scale(1.1)"},{transform:"translateY(0)"}], {duration:350, iterations:3});
+$("conn").onclick = ()=>{
+  connected = !connected;
+  $("conn").textContent = connected ? "Odspoji" : "Spoji kopču";
+  $("state").textContent = connected ? "Spojeno (simulacija)" : "Nije spojeno";
+};
+
+/* Dijeljenje crteža linkom */
+$("share").onclick = async ()=>{
+  const url = location.href.split("#")[0] + "#d=" + px.map(c=>c ? c.slice(1) : "").join(".");
+  try{ await navigator.clipboard.writeText(url); $("log").textContent = "Link je kopiran."; }
+  catch(e){ prompt("Kopiraj link:", url); }
+};
+if(location.hash.startsWith("#d=")){
+  const a = location.hash.slice(3).split(".");
+  if(a.length===COLS*ROWS){ px = a.map(h=>/^[0-9a-f]{6}$/i.test(h) ? "#"+h : null); mode = "draw"; }
+}
+
+/* Klizači prikazani kao jednostavni gumbi */
+const CHOICES = {
+  size:[["Malo",24],["Srednje",40],["Veliko",60],["Ogromno",84]],
+  speed:[["Sporo",5],["Normalno",8],["Brzo",15]],
+  gsize:[["Malo",60],["Cijeli ekran",100],["Zumirano",135]],
+  bright:[["Noćno",35],["Srednje",70],["Jako",100]]
+};
+Object.entries(CHOICES).forEach(([id,options])=>{
+  const input = $(id), box = document.createElement("div");
+  box.className = "choice";
+  const nearest = options.reduce((a,b)=>Math.abs(b[1]-input.value) < Math.abs(a[1]-input.value) ? b : a);
+  input.value = nearest[1];
+  options.forEach(([label,value])=>{
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = label;
+    b.classList.toggle("on", value===nearest[1]);
+    b.onclick = e => {
+      e.preventDefault();
+      input.value = value;
+      box.querySelectorAll("button").forEach(x=>x.classList.toggle("on", x===b));
+      input.dispatchEvent(new Event("input"));
+    };
+    box.append(b);
+  });
+  input.closest("label").after(box);
+});
+
+applySliders();
+/* Jedan gumb za slanje */
+function current(){
+  if(mode==="draw") return "DRAW:" + px.map(c=>c ? c.slice(1) : "0").join(",");
+  if(mode==="gif") return "GIF:" + $("gif").src + "|" + $("gsize").value + ($("gif").className ? "|R90" : "");
+  if(mode==="clock") return "CLOCK:" + new Date().toLocaleTimeString("hr-HR");
+  if(mode==="off") return "CLEAR";
+  return ["TXT",$("bg").value,$("fg").value,$("size").value,$("fx").value||"none",$("speed").value,$("msg").value].join("|");
+}
+$("go").onclick = ()=>{
+  if(!connected) $("conn").click();
+  transmit(current() + "|BRIGHT:" + $("bright").value);
+};
+[["Menta","#b8e0cd","#101817"],["Roza","#f0b6cf","#24141c"],["Sunce","#2e2a1c","#e8cf9a"]].forEach(([n,f,b])=>
+  button("combos", n, ()=>{ $("fg").value = f; $("bg").value = b; show("text"); }));
+function speedVisibility(){
+  const label = $("speed").closest("label"), on = ["left","right"].includes($("fx").value);
+  label.hidden = !on;
+  if(label.nextElementSibling?.className==="choice") label.nextElementSibling.hidden = !on;
+}
+$("fx").addEventListener("input", speedVisibility);
+speedVisibility();
+$("gifbox").ontoggle = ()=>{ if($("gifbox").open && !$("gifs").children.length) loadGifs(false); };
+try{ $("help").hidden = !!localStorage.getItem("esp32help"); }catch(e){}
+$("ok").onclick = ()=>{ $("help").hidden = true; try{ localStorage.setItem("esp32help","1"); }catch(e){} };
 
 paintPad();
 requestAnimationFrame(render);
