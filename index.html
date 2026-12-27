@@ -1,728 +1,222 @@
 <!DOCTYPE html>
 <html lang="hr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ESP32-C6 Studio (TEST)</title>
-  <style>
-    :root {
-      --accent: #38bdf8;
-      --accent-2: #a855f7;
-      --card: rgba(8, 11, 22, 0.72);
-      --border: rgba(255, 255, 255, 0.14);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding: 20px 14px 40px;
-      background-color: #03040a;
-      position: relative;
-      overflow-x: hidden;
-    }
-
-    /* === ZVJEZDANO NEBO (CANVAS) === */
-    #starCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: -1;
-      pointer-events: none;
-    }
-
-    .app {
-      width: 100%;
-      max-width: 430px;
-      background: var(--card);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 20px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-    }
-
-    .demo-banner {
-      background: rgba(245, 158, 11, 0.15);
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      color: #fcd34d;
-      font-size: 0.78rem;
-      text-align: center;
-      padding: 8px 10px;
-      border-radius: 10px;
-      margin-bottom: 14px;
-      font-weight: 600;
-    }
-
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    .title { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.02em; }
-
-    .badge {
-      display: inline-flex; align-items: center; gap: 6px;
-      font-size: 0.78rem; color: #e2e8f0;
-      background: rgba(34, 197, 94, 0.15);
-      padding: 6px 10px; border-radius: 999px;
-      border: 1px solid rgba(34, 197, 94, 0.35);
-    }
-
-    .dot {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: #22c55e; box-shadow: 0 0 10px #22c55e;
-      animation: pulse 1.8s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.25); opacity: 0.7; }
-    }
-
-    .preview-wrap {
-      background: rgba(2, 6, 23, 0.9);
-      border: 2px solid rgba(56, 189, 248, 0.35);
-      border-radius: 16px;
-      padding: 12px;
-      margin-bottom: 16px;
-    }
-
-    .screen-label {
-      font-size: 0.7rem; color: var(--muted);
-      text-transform: uppercase; letter-spacing: 0.08em;
-      margin-bottom: 8px; display: flex; justify-content: space-between;
-    }
-
-    #previewScreen {
-      width: 100%;
-      height: 160px;
-      margin: 0 auto;
-      border-radius: 10px;
-      background: #000000;
-      color: #38bdf8;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      font-weight: 700;
-      line-height: 1.05;
-      padding: 0;
-      overflow: hidden;
-      position: relative;
-      transition: background 0.3s ease, color 0.3s ease;
-    }
-
-    #previewScreen img.gif-normal {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    #previewScreen img.gif-rot90 {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      object-fit: cover;
-      transform: translate(-50%, -50%) rotate(90deg);
-      display: block;
-    }
-
-    #previewText {
-      display: inline-block;
-      padding: 6px;
-      word-break: break-word;
-    }
-
-    .fx-ltr { white-space: nowrap; animation: marqueeLTR 5.5s linear infinite; }
-    .fx-rtl { white-space: nowrap; animation: marqueeRTL 5.5s linear infinite; }
-    .fx-pulse { animation: fxPulse 1.3s ease-in-out infinite; }
-    .fx-wave { animation: fxWave 2s ease-in-out infinite; }
-    .fx-blink { animation: fxBlink 0.9s steps(2) infinite; }
-    .fx-glow { animation: fxGlow 1.6s ease-in-out infinite alternate; }
-
-    @keyframes marqueeLTR {
-      0% { transform: translateX(-110%); }
-      100% { transform: translateX(110%); }
-    }
-    @keyframes marqueeRTL {
-      0% { transform: translateX(110%); }
-      100% { transform: translateX(-110%); }
-    }
-    @keyframes fxPulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.16); }
-    }
-    @keyframes fxWave {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-10px); }
-    }
-    @keyframes fxBlink {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0.2; }
-    }
-    @keyframes fxGlow {
-      from { text-shadow: 0 0 6px currentColor; }
-      to { text-shadow: 0 0 22px currentColor, 0 0 36px currentColor; }
-    }
-
-    .tabs {
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      gap: 6px; background: rgba(255, 255, 255, 0.05);
-      padding: 5px; border-radius: 14px; margin-bottom: 14px;
-    }
-
-    .tab {
-      border: none; background: transparent; color: var(--muted);
-      font-weight: 600; font-size: 0.85rem; padding: 9px 6px;
-      border-radius: 10px; cursor: pointer;
-    }
-    .tab.active { background: rgba(255, 255, 255, 0.14); color: #fff; }
-    .panel { display: none; }
-    .panel.active { display: block; }
-
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin: 10px 0 6px; }
-    input[type="text"], input[type="range"], select { width: 100%; }
-    input[type="text"], select {
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid var(--border); color: #fff;
-      border-radius: 12px; padding: 12px; font-size: 0.95rem; outline: none;
-    }
-    select option { background: #0f172a; color: #fff; }
-
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .color-box {
-      display: flex; align-items: center; gap: 8px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border); border-radius: 12px; padding: 6px 10px;
-    }
-    input[type="color"] { border: none; width: 30px; height: 30px; background: none; cursor: pointer; }
-
-    .btn-main {
-      width: 100%; border: none; border-radius: 14px; padding: 13px;
-      font-size: 0.96rem; font-weight: 700; color: #fff;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      cursor: pointer; margin-top: 14px;
-    }
-
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid var(--border); color: #fff;
-      padding: 11px; border-radius: 12px; font-weight: 600;
-      font-size: 0.88rem; cursor: pointer;
-    }
-
-    .btn-toggle.active {
-      background: rgba(56, 189, 248, 0.22);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    .pixel-grid {
-      display: grid; grid-template-columns: repeat(16, 1fr);
-      gap: 3px; background: rgba(0, 0, 0, 0.4);
-      padding: 8px; border-radius: 12px; margin: 8px 0 12px; touch-action: none;
-    }
-    .px { aspect-ratio: 1; background: #111827; border-radius: 3px; cursor: pointer; }
-
-    .footer-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
-    .btn-danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
-
-    .log-box {
-      margin-top: 14px; background: rgba(0, 0, 0, 0.45);
-      border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px; font-family: monospace; font-size: 0.76rem;
-      color: #7dd3fc; word-break: break-all;
-    }
-
-    .gif-overlay {
-      position: fixed; inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(4px);
-      display: flex; align-items: flex-end; justify-content: center;
-      opacity: 0; pointer-events: none;
-      transition: opacity 0.25s ease;
-      z-index: 100;
-    }
-    .gif-overlay.open { opacity: 1; pointer-events: auto; }
-
-    .gif-sheet {
-      width: 100%; max-width: 480px; height: 85vh;
-      background: #0f172a;
-      border-top: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 24px 24px 0 0;
-      padding: 12px 14px 16px;
-      display: flex; flex-direction: column;
-      transform: translateY(100%);
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .gif-overlay.open .gif-sheet { transform: translateY(0); }
-
-    .sheet-handle {
-      width: 44px; height: 5px; border-radius: 99px;
-      background: rgba(255, 255, 255, 0.25);
-      margin: 0 auto 12px; cursor: pointer; flex-shrink: 0;
-    }
-
-    .sheet-header {
-      display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-shrink: 0;
-    }
-
-    .sheet-search {
-      flex: 1;
-      background: rgba(255, 255, 255, 0.09);
-      border: 1px solid var(--border);
-      color: #fff; border-radius: 999px;
-      padding: 11px 16px; font-size: 0.95rem; outline: none;
-    }
-    .sheet-search:focus { border-color: var(--accent); }
-
-    .sheet-close {
-      background: rgba(255, 255, 255, 0.08);
-      border: none; color: #fff; flex-shrink: 0;
-      width: 38px; height: 38px; border-radius: 50%;
-      font-size: 1.1rem; cursor: pointer;
-    }
-
-    .gif-scroll {
-      flex: 1;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      padding-bottom: 24px;
-    }
-
-    .gif-grid {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 10px 0;
-    }
-
-    .gif-item {
-      width: 48.5%;
-      height: 155px;
-      min-height: 155px;
-      border-radius: 12px;
-      overflow: hidden;
-      background: #1e293b;
-      cursor: pointer;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      flex-shrink: 0;
-    }
-    .gif-item:active { transform: scale(0.96); }
-    .gif-item img {
-      width: 100%;
-      height: 155px;
-      object-fit: cover;
-      display: block;
-    }
-
-    .btn-more {
-      width: 100%;
-      margin-top: 14px;
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      background: rgba(56, 189, 248, 0.14);
-      color: #7dd3fc;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-
-    .sheet-info {
-      width: 100%; text-align: center;
-      color: var(--muted); font-size: 0.85rem; padding: 24px 10px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESP32 Studio (test)</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e6ebe8;--card:#f7f9f7;--ink:#2e3b39;--muted:#64746f;--line:#d0d9d4;--sage:#4f7466;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#1c2423;--card:#253030;--ink:#e2eae6;--muted:#9bada6;--line:#3a4846;--sage:#93baa9;--on:#17201e;color-scheme:dark}}
+*{box-sizing:border-box;margin:0}
+body{font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:24px 14px}
+main{max-width:480px;margin:auto}
+h1{font-size:1.5rem;font-weight:800}
+p,label{color:var(--muted);font-size:.9rem}
+.device{background:#27302f;padding:14px;border-radius:22px;margin:16px 0}
+#screen{position:relative;aspect-ratio:320/172;overflow:hidden;border-radius:8px;background:#000}
+#screen canvas,#screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#screen img.rot{inset:auto;left:50%;top:50%;width:53.75%;height:186%;transform:translate(-50%,-50%) rotate(90deg)}
+section{background:var(--card);border-radius:18px;padding:18px}
+nav,.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+nav{margin-bottom:12px}nav button{flex:1}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+button{cursor:pointer;font-weight:600}
+button.on,.main{background:var(--sage);border-color:var(--sage);color:var(--on)}
+:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+input[type=text],input[type=search],select,input[type=range],.main{width:100%}
+input[type=color]{width:48px;height:40px;padding:4px}
+.pane{display:grid;gap:12px}[hidden]{display:none!important}
+#draw{width:100%;touch-action:none;border-radius:8px;cursor:crosshair;display:block}
+.sw{width:32px;height:32px;padding:0;border-radius:50%}
+.sw.on{outline:3px solid var(--ink)}
+#gifs{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:320px;overflow:auto}
+#gifs img{width:100%;height:110px;object-fit:cover;border-radius:8px;cursor:pointer;display:block}
+#log{margin-top:14px;font-size:.8rem;color:var(--muted);word-break:break-all}
+</style>
 </head>
 <body>
-  <canvas id="starCanvas"></canvas>
+<main>
+<h1>ESP32 Studio</h1>
+<p>Testni način: ništa se ne šalje, naredbe se samo ispisuju.</p>
+<div class="device"><div id="screen"><canvas id="view" width="320" height="172"></canvas><img id="gif" alt="" hidden></div></div>
 
-  <div class="app">
-    <div class="demo-banner">🧪 TESTNI NAČIN — simulacija spojenog ESP32-C6</div>
+<nav>
+<button class="on" data-tab="text">Tekst</button><button data-tab="gif">GIF</button><button data-tab="draw">Crtež</button>
+</nav>
 
-    <div class="header">
-      <div class="title">ESP32-C6 Studio</div>
-      <div class="badge"><span class="dot"></span><span>Demo: Spojeno</span></div>
-    </div>
+<section>
+<div class="pane" id="p-text">
+<input type="text" id="msg" value="Pozdrav!" maxlength="80" aria-label="Poruka">
+<div class="row"><label>Tekst <input type="color" id="fg" value="#b8e0cd"></label><label>Pozadina <input type="color" id="bg" value="#101817"></label></div>
+<label>Veličina<input type="range" id="size" min="16" max="90" value="40"></label>
+<select id="fx" aria-label="Efekt"><option value="">Mirno</option><option value="scroll">Klizanje</option><option value="wave">Lagani val</option><option value="pulse">Disanje</option></select>
+<button class="main" id="sendText">Pošalji tekst</button>
+</div>
 
-    <div class="preview-wrap">
-      <div class="screen-label">
-        <span>Live pregled displeja</span>
-        <span id="modeLabel">TEKST</span>
-      </div>
-      <div id="previewScreen"><span id="previewText">Pozdrav!</span></div>
-    </div>
+<div class="pane" id="p-gif" hidden>
+<input type="search" id="q" placeholder="Pretraži GIF-ove" aria-label="Pretraži GIF-ove">
+<button id="rot">Rotiraj za 90°</button>
+<p id="gifInfo"></p>
+<div id="gifs"></div>
+<button id="more" hidden>Učitaj još</button>
+<p>Powered by GIPHY</p>
+</div>
 
-    <div class="tabs">
-      <button class="tab active" onclick="otvoriTab('tekst', this)">✍️ Tekst</button>
-      <button class="tab" onclick="otvoriTab('gif', this)">✨ GIF</button>
-      <button class="tab" onclick="otvoriTab('editor', this)">🎨 Editor</button>
-    </div>
+<div class="pane" id="p-draw" hidden>
+<canvas id="draw" width="320" height="170" aria-label="Mreža za crtanje"></canvas>
+<div class="row" id="colors"><input type="color" id="pick" value="#ffffff" aria-label="Druga boja"></div>
+<div class="row"><button id="pen" class="on">Olovka</button><button id="erase">Gumica</button><button id="fill">Kantica</button><button id="undo">Poništi</button><button id="wipe">Obriši sve</button></div>
+<button class="main" id="sendDraw">Pošalji crtež</button>
+</div>
+</section>
 
-    <div id="tab-tekst" class="panel active">
-      <label for="tekstInput">Poruka za displej</label>
-      <input type="text" id="tekstInput" value="Pozdrav!" oninput="osvjeziPreview()">
+<div class="row" style="margin-top:12px"><button id="clock">Sat</button><button id="clear">Očisti displej</button></div>
+<div id="log" role="status">Spremno.</div>
+</main>
 
-      <div class="row-2">
-        <div>
-          <label>Boja pozadine</label>
-          <div class="color-box">
-            <input type="color" id="bgColor" value="#000000" oninput="osvjeziPreview()">
-            <span id="bgHex" style="font-size:0.82rem;">#000000</span>
-          </div>
-        </div>
-        <div>
-          <label>Boja teksta</label>
-          <div class="color-box">
-            <input type="color" id="txtColor" value="#38bdf8" oninput="osvjeziPreview()">
-            <span id="txtHex" style="font-size:0.82rem;">#38bdf8</span>
-          </div>
-        </div>
-      </div>
+<script>
+const $ = id => document.getElementById(id);
+const KEY = "oh7G5Oi3VMTEaW4KWbENtpnId745TKns";
+const view = $("view").getContext("2d");
+let mode = "text";
 
-      <label for="txtSize">Veličina teksta: <span id="sizeVal">4</span> / 10</label>
-      <input type="range" id="txtSize" min="1" max="10" value="4" oninput="osvjeziPreview()">
+// Jedino mjesto koje ćemo kasnije zamijeniti Bluetooth slanjem
+function send(cmd){ $("log").textContent = "Poslalo bi se: " + cmd; }
 
-      <label for="txtEffect">Efekt teksta</label>
-      <select id="txtEffect" onchange="osvjeziPreview()">
-        <option value="none">Mirno (bez efekta)</option>
-        <option value="fx-ltr">➡️ Kruži: Lijevo → Desno</option>
-        <option value="fx-rtl">⬅️ Kruži: Desno → Lijevo</option>
-        <option value="fx-pulse">💓 Pulsiranje</option>
-        <option value="fx-wave">🌊 Val (gore-dolje)</option>
-        <option value="fx-blink">⚡ Treperenje</option>
-        <option value="fx-glow">🌈 Neon sjaj</option>
-      </select>
+/* Crtež: 32 x 17 polja */
+const COLS = 32, ROWS = 17, S = 10;
+let px = Array(COLS*ROWS).fill(null), history = [], tool = "pen", color = "#ffffff", last = null;
+const pad = $("draw").getContext("2d");
 
-      <button class="btn-main" onclick="simulirajSlanjeTekst()">📤 Simuliraj slanje na displej</button>
-    </div>
+function paintPad(){
+  px.forEach((c,i)=>{
+    const x = i%COLS*S, y = Math.floor(i/COLS)*S;
+    pad.fillStyle = "#3a4846"; pad.fillRect(x,y,S,S);
+    pad.fillStyle = c || "#101817"; pad.fillRect(x,y,S-1,S-1);
+  });
+}
+function cell(e){
+  const r = $("draw").getBoundingClientRect();
+  const clamp = (v,m) => Math.max(0, Math.min(m-1, Math.floor(v)));
+  return [clamp((e.clientX-r.left)/r.width*COLS, COLS), clamp((e.clientY-r.top)/r.height*ROWS, ROWS)];
+}
+function line([x0,y0],[x1,y1]){
+  const n = Math.max(Math.abs(x1-x0), Math.abs(y1-y0), 1);
+  for(let i=0;i<=n;i++){
+    const x = Math.round(x0+(x1-x0)*i/n), y = Math.round(y0+(y1-y0)*i/n);
+    px[y*COLS+x] = tool==="erase" ? null : color;
+  }
+  paintPad(); mode = "draw";
+}
+function flood(x,y,from){
+  if(x<0||y<0||x>=COLS||y>=ROWS||px[y*COLS+x]!==from) return;
+  px[y*COLS+x] = color;
+  flood(x+1,y,from); flood(x-1,y,from); flood(x,y+1,from); flood(x,y-1,from);
+}
+const save = () => { history.push([...px]); if(history.length>30) history.shift(); };
 
-    <div id="tab-gif" class="panel">
-      <label>Prikaz GIF-a na horizontalnom displeju</label>
-      <button id="btnRot90" class="btn-ghost btn-toggle" style="width:100%;" onclick="toggleRot90()">🔄 Rotiraj sliku za 90° (puni ekran)</button>
-      <label style="margin-top:12px;">Odaberi bilo koji GIF iz izbornika:</label>
-      <button class="btn-main" style="margin-top:6px;" onclick="otvoriGifSheet()">🔍 Otvori GIF izbornik</button>
-    </div>
+$("draw").onpointerdown = e => {
+  e.preventDefault(); save();
+  const c = cell(e);
+  if(tool==="fill"){
+    const from = px[c[1]*COLS+c[0]];
+    if(from!==color) flood(c[0],c[1],from);
+    paintPad(); mode = "draw"; return;
+  }
+  $("draw").setPointerCapture(e.pointerId);
+  last = c; line(c,c);
+};
+$("draw").onpointermove = e => { if(last){ const c = cell(e); line(last,c); last = c; } };
+$("draw").onpointerup = $("draw").onpointercancel = () => last = null;
 
-    <div id="tab-editor" class="panel">
-      <label>Crtaj prstom (mreža 16×8)</label>
-      <div id="pixelGrid" class="pixel-grid"></div>
-      <div class="row-2">
-        <button class="btn-ghost" onclick="ocistiMrezu()">🗑️ Očisti crtež</button>
-        <button class="btn-main" style="margin:0;" onclick="simulirajCrtez()">🚀 Pošalji crtež</button>
-      </div>
-    </div>
+function setTool(t){ tool = t; ["pen","erase","fill"].forEach(id=>$(id).classList.toggle("on", id===t)); }
+["pen","erase","fill"].forEach(id=>$(id).onclick = ()=>setTool(id));
+$("undo").onclick = () => { if(history.length){ px = history.pop(); paintPad(); } };
+$("wipe").onclick = () => { save(); px.fill(null); paintPad(); };
 
-    <div class="footer-actions">
-      <button class="btn-ghost" onclick="pokreniSat()">🕒 Sat</button>
-      <button class="btn-ghost btn-danger" onclick="ocistiEkran()">🧹 Očisti displej</button>
-    </div>
+["#ffffff","#e8a0a0","#e8cf9a","#a9d3b4","#9fc3e0","#c3b1e1"].forEach(c=>{
+  const b = document.createElement("button");
+  b.className = "sw"; b.style.background = c; b.setAttribute("aria-label","Boja "+c);
+  b.onclick = () => {
+    color = c; setTool(tool==="erase" ? "pen" : tool);
+    document.querySelectorAll(".sw").forEach(s=>s.classList.toggle("on", s===b));
+  };
+  $("colors").insertBefore(b, $("pick"));
+});
+$("pick").oninput = e => { color = e.target.value; document.querySelectorAll(".sw").forEach(s=>s.classList.remove("on")); if(tool==="erase") setTool("pen"); };
 
-    <div id="bleLog" class="log-box">BLE izlaz: (spremno za simulaciju)</div>
-  </div>
+/* Pregled displeja */
+function render(t){
+  requestAnimationFrame(render);
+  view.fillStyle = mode==="text" ? $("bg").value : "#000";
+  view.fillRect(0,0,320,172);
+  if(mode==="draw") px.forEach((c,i)=>{ if(c){ view.fillStyle=c; view.fillRect(i%COLS*S, Math.floor(i/COLS)*S + 1, S, S); } });
+  if(mode!=="text" && mode!=="clock") return;
+  const isClock = mode==="clock";
+  const text = isClock ? new Date().toLocaleTimeString("hr-HR") : $("msg").value;
+  const fx = isClock ? "" : $("fx").value;
+  let size = isClock ? 56 : +$("size").value;
+  if(fx==="pulse") size *= 1 + Math.sin(t/600)*.08;
+  view.font = `800 ${size}px Nunito, sans-serif`;
+  view.fillStyle = $("fg").value;
+  view.textAlign = "center"; view.textBaseline = "middle";
+  const w = view.measureText(text).width;
+  let x = 160, y = 86;
+  if(fx==="scroll") x = 320 + w/2 - (t/12 % (320+w));
+  if(fx==="wave") y += Math.sin(t/450)*14;
+  view.fillText(text,x,y);
+}
 
-  <div id="gifOverlay" class="gif-overlay" onclick="zatvoriAkoKlikVani(event)">
-    <div class="gif-sheet">
-      <div class="sheet-handle" onclick="zatvoriGifSheet()"></div>
-      <div class="sheet-header">
-        <input type="search" id="gifSearch" class="sheet-search" placeholder="Pretraži GIPHY (npr. cat, meme, fire)..." oninput="zakaziPretragu()">
-        <button class="sheet-close" onclick="zatvoriGifSheet()">✕</button>
-      </div>
-      <div class="gif-scroll">
-        <div id="gifGrid" class="gif-grid"></div>
-        <button id="btnMoreGifs" class="btn-more" style="display:none;" onclick="ucitajJosGifova()">➕ Učitaj još GIF-ova</button>
-      </div>
-    </div>
-  </div>
+function show(m){ mode = m; $("gif").hidden = m!=="gif" || !$("gif").src; }
+["msg","fg","bg","size","fx"].forEach(id=>$(id).addEventListener("input", ()=>show("text")));
 
-  <script>
-    // === ZVJEZDANO NEBO: ZVIJEZDE MIJENJAJU BOJU I IMAJU ODSJAJ (GLOW) ===
-    (function() {
-      const canvas = document.getElementById("starCanvas");
-      const ctx = canvas.getContext("2d");
-      let w, h, stars = [];
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick = ()=>{
+  const tab = b.dataset.tab;
+  document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on", x===b));
+  document.querySelectorAll(".pane").forEach(p=>p.hidden = p.id!=="p-"+tab);
+  show(tab);
+  if(tab==="gif" && !$("gifs").children.length) loadGifs(false);
+});
 
-      function resize() {
-        w = canvas.width = window.innerWidth;
-        h = canvas.height = window.innerHeight;
-        initStars();
-      }
+/* GIPHY */
+let offset = 0, timer, request = 0;
+async function loadGifs(append){
+  const id = ++request, q = $("q").value.trim();
+  if(!append){ offset = 0; $("gifs").replaceChildren(); $("more").hidden = true; }
+  $("gifInfo").textContent = "Učitavam…";
+  const params = new URLSearchParams({api_key:KEY, limit:24, offset, rating:"g"});
+  if(q) params.set("q", q);
+  try{
+    const res = await fetch(`https://api.giphy.com/v1/gifs/${q?"search":"trending"}?${params}`);
+    if(!res.ok) throw new Error(res.status);
+    const {data} = await res.json();
+    if(id!==request) return;
+    data.forEach(g=>{
+      const img = document.createElement("img");
+      img.src = g.images.fixed_width.url; img.alt = g.title; img.loading = "lazy";
+      img.onclick = ()=>{ $("gif").src = img.src; show("gif"); send("GIF:"+g.id+($("gif").className ? "|R90" : "")); };
+      $("gifs").append(img);
+    });
+    offset += data.length;
+    $("more").hidden = data.length<24;
+    $("gifInfo").textContent = $("gifs").children.length ? "" : "Nema rezultata. Probaj drugu riječ.";
+  }catch(err){
+    if(id===request) $("gifInfo").textContent = "GIF-ovi se nisu učitali (" + err.message + "). Provjeri internet i API ključ.";
+  }
+}
+$("q").oninput = ()=>{ clearTimeout(timer); timer = setTimeout(()=>loadGifs(false), 500); };
+$("more").onclick = ()=>loadGifs(true);
+$("rot").onclick = ()=>{ $("rot").classList.toggle("on", $("gif").classList.toggle("rot")); };
 
-      function initStars() {
-        const count = Math.min(130, Math.floor((w * h) / 6500));
-        stars = Array.from({ length: count }, () => ({
-          x: Math.random() * w,
-          y: Math.random() * h,
-          r: 0.9 + Math.random() * 2.1,
-          hue: Math.random() * 360,
-          hueSpeed: 0.25 + Math.random() * 0.55,
-          twinklePhase: Math.random() * Math.PI * 2,
-          twinkleSpeed: 0.015 + Math.random() * 0.025,
-          vy: -0.05 - Math.random() * 0.1
-        }));
-      }
+/* Naredbe */
+$("sendText").onclick = ()=>{ show("text"); send(["TXT",$("bg").value,$("fg").value,$("size").value,$("fx").value||"none",$("msg").value].join("|")); };
+$("sendDraw").onclick = ()=>{ show("draw"); send("DRAW:" + px.map(c=>c ? c.slice(1) : "0").join(",")); };
+$("clock").onclick = ()=>{ show("clock"); send("CLOCK:" + new Date().toLocaleTimeString("hr-HR")); };
+$("clear").onclick = ()=>{ show("off"); send("CLEAR"); };
 
-      window.addEventListener("resize", resize);
-      resize();
-
-      function draw() {
-        // Duboka tamna pozadina noćnog neba
-        const bg = ctx.createRadialGradient(w * 0.5, h * 0.4, 10, w * 0.5, h * 0.5, Math.max(w, h) * 0.9);
-        bg.addColorStop(0, "#0b1024");
-        bg.addColorStop(1, "#020308");
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, w, h);
-
-        for (const s of stars) {
-          s.hue = (s.hue + s.hueSpeed) % 360;
-          s.twinklePhase += s.twinkleSpeed;
-          s.y += s.vy;
-          if (s.y < -10) {
-            s.y = h + 10;
-            s.x = Math.random() * w;
-          }
-
-          const pulse = 0.45 + 0.55 * Math.sin(s.twinklePhase);
-          const glowRadius = s.r * (4.5 + pulse * 3.5);
-
-          // Meki obojeni odsjaj (glow) oko svake zvjezdice
-          const grad = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, glowRadius);
-          grad.addColorStop(0, `hsla(${s.hue}, 95%, 88%, ${0.95 * pulse})`);
-          grad.addColorStop(0.28, `hsla(${s.hue}, 90%, 65%, ${0.55 * pulse})`);
-          grad.addColorStop(1, `hsla(${s.hue}, 90%, 55%, 0)`);
-
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, glowRadius, 0, Math.PI * 2);
-          ctx.fillStyle = grad;
-          ctx.fill();
-
-          // Svijetla jezgra zvijezde
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r * (0.7 + 0.3 * pulse), 0, Math.PI * 2);
-          ctx.fillStyle = `hsla(${s.hue}, 100%, 94%, ${0.85 + 0.15 * pulse})`;
-          ctx.fill();
-        }
-
-        requestAnimationFrame(draw);
-      }
-
-      draw();
-    })();
-
-    // === APLIKACIJA ===
-    const GIPHY_API_KEY = "oh7G5Oi3VMTEaW4KWbENtpnId745TKns";
-    const LIMIT = 50;
-    let gifOffset = 0;
-    let trenutniUpit = "";
-    let searchTimer = null;
-
-    let gifRot90 = false;
-    let odabraniGifId = null;
-    let odabraniGifUrl = null;
-    let odabraniGifTitle = "";
-
-    function toggleRot90() {
-      gifRot90 = !gifRot90;
-      const btn = document.getElementById("btnRot90");
-      if (btn) btn.classList.toggle("active", gifRot90);
-      if (odabraniGifUrl) {
-        prikaziGifNaPreview();
-        upisiLog("GIF_URL:" + odabraniGifId + "|H" + (gifRot90 ? "|R90" : ""));
-      }
-    }
-
-    function prikaziGifNaPreview() {
-      const screen = document.getElementById("previewScreen");
-      screen.style.background = "#000000";
-      const klasa = gifRot90 ? "gif-rot90" : "gif-normal";
-      screen.innerHTML = `<img src="${odabraniGifUrl}" alt="${odabraniGifTitle}" class="${klasa}">`;
-      if (gifRot90) {
-        const img = screen.querySelector("img");
-        img.style.width = screen.clientHeight + "px";
-        img.style.height = screen.clientWidth + "px";
-      }
-      document.getElementById("modeLabel").innerText = gifRot90 ? "GIF (90°)" : "GIF (HOR)";
-    }
-
-    function otvoriGifSheet() {
-      document.getElementById("gifOverlay").classList.add("open");
-      trenutniUpit = document.getElementById("gifSearch").value.trim();
-      gifOffset = 0;
-      ucitajGifove(trenutniUpit, false);
-    }
-
-    function zatvoriGifSheet() {
-      document.getElementById("gifOverlay").classList.remove("open");
-    }
-
-    function zatvoriAkoKlikVani(e) {
-      if (e.target.id === "gifOverlay") zatvoriGifSheet();
-    }
-
-    function zakaziPretragu() {
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(function() {
-        trenutniUpit = document.getElementById("gifSearch").value.trim();
-        gifOffset = 0;
-        ucitajGifove(trenutniUpit, false);
-      }, 350);
-    }
-
-    function ucitajJosGifova() {
-      gifOffset += LIMIT;
-      ucitajGifove(trenutniUpit, true);
-    }
-
-    async function ucitajGifove(upit, append) {
-      const grid = document.getElementById("gifGrid");
-      const btnMore = document.getElementById("btnMoreGifs");
-
-      if (!append) {
-        grid.innerHTML = `<div class="sheet-info">Učitavam GIF-ove...</div>`;
-        btnMore.style.display = "none";
-      }
-
-      const endpoint = upit
-        ? "https://api.giphy.com/v1/gifs/search?api_key=" + GIPHY_API_KEY + "&q=" + encodeURIComponent(upit) + "&limit=" + LIMIT + "&offset=" + gifOffset + "&rating=g"
-        : "https://api.giphy.com/v1/gifs/trending?api_key=" + GIPHY_API_KEY + "&limit=" + LIMIT + "&offset=" + gifOffset + "&rating=g";
-
-      try {
-        const res = await fetch(endpoint);
-        const data = await res.json();
-
-        if (!data.data || data.data.length === 0) {
-          if (!append) grid.innerHTML = `<div class="sheet-info">Nema rezultata.</div>`;
-          btnMore.style.display = "none";
-          return;
-        }
-
-        const html = data.data.map(function(g) {
-          const preview = g.images.fixed_width.url;
-          const title = (g.title || "GIF").replace(/'/g, "");
-          return `<div class="gif-item" onclick="odaberiGif('${g.id}', '${preview}', '${title}')">
-            <img src="${preview}" alt="${title}" loading="lazy">
-          </div>`;
-        }).join("");
-
-        if (append) {
-          grid.insertAdjacentHTML("beforeend", html);
-        } else {
-          grid.innerHTML = html;
-        }
-
-        btnMore.style.display = data.data.length === LIMIT ? "block" : "none";
-      } catch (err) {
-        if (!append) grid.innerHTML = `<div class="sheet-info">Greška pri učitavanju GIPHY-ja.</div>`;
-      }
-    }
-
-    function odaberiGif(id, url, title) {
-      odabraniGifId = id;
-      odabraniGifUrl = url;
-      odabraniGifTitle = title;
-      prikaziGifNaPreview();
-      upisiLog("GIF_URL:" + id + "|H" + (gifRot90 ? "|R90" : ""));
-      zatvoriGifSheet();
-    }
-
-    const pixelGrid = document.getElementById("pixelGrid");
-    const pixels = new Array(16 * 8).fill(0);
-    let isDrawing = false;
-
-    for (let i = 0; i < 16 * 8; i++) {
-      const cell = document.createElement("div");
-      cell.className = "px";
-      cell.addEventListener("pointerdown", function() { isDrawing = true; obojiPiksel(cell, i); });
-      cell.addEventListener("pointerenter", function() { if (isDrawing) obojiPiksel(cell, i); });
-      pixelGrid.appendChild(cell);
-    }
-    window.addEventListener("pointerup", function() { isDrawing = false; });
-
-    function obojiPiksel(cell, idx) {
-      const boja = document.getElementById("txtColor").value;
-      pixels[idx] = pixels[idx] ? 0 : 1;
-      cell.style.background = pixels[idx] ? boja : "#111827";
-    }
-
-    function ocistiMrezu() {
-      pixels.fill(0);
-      document.querySelectorAll(".px").forEach(function(el) { el.style.background = "#111827"; });
-    }
-
-    function otvoriTab(naziv, btn) {
-      document.querySelectorAll(".tab").forEach(function(t) { t.classList.remove("active"); });
-      document.querySelectorAll(".panel").forEach(function(p) { p.classList.remove("active"); });
-      btn.classList.add("active");
-      document.getElementById("tab-" + naziv).classList.add("active");
-      document.getElementById("modeLabel").innerText = naziv.toUpperCase();
-    }
-
-    function osvjeziPreview() {
-      const tekst = document.getElementById("tekstInput").value || " ";
-      const bg = document.getElementById("bgColor").value;
-      const fg = document.getElementById("txtColor").value;
-      const size = Number(document.getElementById("txtSize").value);
-      const effect = document.getElementById("txtEffect").value;
-
-      document.getElementById("bgHex").innerText = bg;
-      document.getElementById("txtHex").innerText = fg;
-      document.getElementById("sizeVal").innerText = size;
-
-      const screen = document.getElementById("previewScreen");
-      screen.style.background = bg;
-      screen.style.color = fg;
-
-      const velicine = [0.65, 0.9, 1.2, 1.55, 1.95, 2.4, 2.9, 3.45, 4.05, 4.7];
-      const klasa = effect !== "none" ? effect : "";
-      screen.innerHTML = `<span id="previewText" class="${klasa}" style="font-size:${velicine[size - 1]}rem;"></span>`;
-      document.getElementById("previewText").innerText = tekst;
-    }
-
-    function upisiLog(naredba) {
-      document.getElementById("bleLog").innerText = "BLE bi poslao: " + naredba;
-    }
-
-    function simulirajSlanjeTekst() {
-      const tekst = document.getElementById("tekstInput").value.trim();
-      const bg = document.getElementById("bgColor").value;
-      const fg = document.getElementById("txtColor").value;
-      const size = document.getElementById("txtSize").value;
-      const effect = document.getElementById("txtEffect").value;
-      osvjeziPreview();
-      upisiLog("TXT:" + bg + "|" + fg + "|" + size + "|" + effect + "|" + tekst);
-    }
-
-    function simulirajCrtez() { upisiLog("DRAW:" + pixels.join("")); }
-
-    function pokreniSat() {
-      const sad = new Date();
-      const hh = String(sad.getHours()).padStart(2, "0");
-      const mm = String(sad.getMinutes()).padStart(2, "0");
-      const ss = String(sad.getSeconds()).padStart(2, "0");
-      const screen = document.getElementById("previewScreen");
-      screen.innerHTML = `<span style="font-size:2.2rem;">${hh}:${mm}:${ss}</span>`;
-      document.getElementById("modeLabel").innerText = "SAT";
-      upisiLog("CLOCK:" + hh + ":" + mm + ":" + ss);
-    }
-
-    function ocistiEkran() {
-      odabraniGifId = null;
-      odabraniGifUrl = null;
-      gifRot90 = false;
-      const btn = document.getElementById("btnRot90");
-      if (btn) btn.classList.remove("active");
-      document.getElementById("previewScreen").innerHTML = "";
-      upisiLog("CLEAR");
-    }
-
-    osvjeziPreview();
-  </script>
+paintPad();
+requestAnimationFrame(render);
+</script>
 </body>
 </html>
