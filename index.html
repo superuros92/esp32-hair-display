@@ -4,12 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ESP32 Studio (test)</title>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <style>
 :root{--bg:#e6ebe8;--card:#f7f9f7;--ink:#2e3b39;--muted:#64746f;--line:#d0d9d4;--sage:#4f7466;--on:#fff}
-@media(prefers-color-scheme:dark){:root{--bg:#1c2423;--card:#253030;--ink:#e2eae6;--muted:#9bada6;--line:#3a4846;--sage:#93baa9;--on:#17201e;color-scheme:dark}}
+@media(prefers-color-scheme:dark){:root{--bg:#1c2423;--card:#253030;--ink:#e2eae6;--muted:#9bada6;--line:#2d543d;--sage:#93baa9;--on:#17201e;color-scheme:dark}}
 *{box-sizing:border-box;margin:0}
-body{font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:24px 14px}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:24px 14px}
 main{max-width:480px;margin:auto}
 h1{font-size:1.5rem;font-weight:800}
 p,label{color:var(--muted);font-size:.9rem}
@@ -43,6 +44,40 @@ input[type=range]{display:none}
 details{margin-top:12px}summary{cursor:pointer;font-weight:600;padding:8px 0}
 #bar{position:sticky;bottom:0;padding:12px 0;background:var(--bg)}#go{padding:14px}
 #icons button{display:grid;justify-items:center;gap:4px;font-size:.8rem}#icons canvas{width:40px;height:40px;image-rendering:pixelated}
+/* Tipke */
+:root{--soft:#e4ece8}
+@media(prefers-color-scheme:dark){:root{--soft:#33413f}}
+button{border:0;background:var(--soft);border-radius:999px;padding:11px 18px;min-height:44px;transition:transform .1s,filter .15s}
+button:hover{filter:brightness(.96)}button:active{transform:scale(.96)}
+button.on,.main{background:var(--sage);color:var(--on)}
+nav,.choice{background:var(--soft);padding:4px;border-radius:999px;gap:4px}
+nav button,.choice button{background:transparent;padding:9px 6px;min-height:40px}
+nav button.on,.choice button.on{background:var(--sage);box-shadow:0 2px 6px #0002}
+.choice button{font-size:.85rem}
+#icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}
+#icons button{border-radius:16px;padding:12px 4px}
+#go{min-height:54px;font-size:1.05rem;box-shadow:0 6px 16px #0003}
+.sw{width:36px;height:36px;min-height:36px;padding:0}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tiles button{display:grid;gap:2px;border-radius:18px;padding:10px 2px;font-size:.8rem}.tiles span{font-size:1.7rem}
+#moods{display:grid;grid-template-columns:repeat(3,1fr)}#moods button{padding:12px 4px}
+#gifs img{height:130px;border-radius:14px}
+/* Paleta: 60% zelena, 30% krem, 10% ljubičasta */
+:root{--bg:#1F3D2B;--card:#2a4d38;--ink:#E8DCC4;--muted:#E8DCC4;--line:#8B5CF6;--sage:#6D3FE0;--soft:#31553f;--on:#fff;color-scheme:normal}
+section{--card:#f4eddd;--ink:#1F3D2B;--muted:#1F3D2B;--soft:#dccfb1;color:var(--ink);background:linear-gradient(165deg,#f1e9d6,#E8DCC4)}
+html{scrollbar-gutter:stable}body{overflow-x:hidden;background:linear-gradient(170deg,#264a35,#1F3D2B 55%,#193323) fixed;font-size:17px;font-weight:600;line-height:1.45}
+p,label,button,input,select,summary,#log,.tiles button,#icons button,.choice button,#gifInfo{font-size:1rem;font-weight:700}
+.pane,.row,.pane>*{min-width:0}.pane{grid-template-columns:minmax(0,1fr);align-content:start}
+#p-ready,#p-text,#p-draw{min-height:640px}#log{min-height:3em;overflow-wrap:anywhere}
+.device{background:#142a1d;box-shadow:0 14px 40px #8B5CF655}
+section{box-shadow:0 10px 34px #8B5CF640}.main,button.on{box-shadow:0 5px 16px #8B5CF677}
+body::before{background:radial-gradient(circle,#8B5CF633,transparent 65%)}body::after{background:radial-gradient(circle,#E8DCC41f,transparent 65%)}
+button,.pane{transition:background-color .25s,opacity .25s,transform .12s}
+#idea{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px;align-items:center}#idea canvas{width:100%;border-radius:10px}#idea button{flex:1;padding:8px}
+.gifcard{display:grid;gap:4px;border-radius:16px;padding:6px;align-content:start;min-width:0}.gifcard span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.err{color:#a4161a;background:#fff1ee;border-radius:10px;padding:8px 12px;text-wrap:balance}.err:empty{background:none}
+#idea strong{text-indent:-.45em;hanging-punctuation:first}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
@@ -57,32 +92,35 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600;padding:8px 0}
 
 <section>
 <div class="pane" id="p-ready">
-<p>Gotovi stilovi</p><div class="row" id="icons"></div>
-<p>Raspoloženje</p><div class="row" id="moods"></div>
-<details id="gifbox"><summary>GIF-ovi</summary><div class="pane">
-<input type="search" id="q" placeholder="Pretraži GIF-ove" aria-label="Pretraži GIF-ove">
-<button id="rot">Rotiraj za 90°</button>
+<div id="idea"><canvas id="ideaView" width="320" height="172"></canvas><div><p>Ideja za danas</p><strong id="ideaName"></strong><div class="row"><button class="main" id="useIdea">Probaj</button><button id="nextIdea">Druga ideja</button></div></div></div>
+<div id="cats" class="tiles"></div>
+<div class="pane cat" id="cat0"><p hidden></p><div class="row" id="icons"></div>
+<div class="row" id="moods"></div></div>
+<div class="pane cat" id="cat1" hidden><div id="chips" class="tiles"></div>
+<input type="search" id="q" maxlength="40" placeholder="🔍 Nešto drugo?" aria-label="Pretraži GIF-ove">
+<button id="rot">🔄 Okreni</button>
 <label>Veličina GIF-a<span id="gsizeVal" hidden></span><input type="range" id="gsize" min="30" max="150" value="100"></label>
+<p class="err" id="gifErr" role="alert"></p>
 <p id="gifInfo"></p>
 <div id="gifs"></div>
 <button id="more" hidden>Učitaj još</button>
 <p>Powered by GIPHY</p>
-</div></details>
-<details id="more1"><summary>Outfit, prijateljice i izlasci</summary><div class="pane"><p>Uskladi s outfitom</p>
-<div class="row"><input type="color" id="outfit" value="#c3b1e1" aria-label="Boja odjeće"><button data-pat="dots">Točkice</button><button data-pat="stripes">Pruge</button><button data-pat="checks">Kockice</button></div>
-<p>Kopče za prijateljice (polovice srca)</p>
-<div class="row"><button data-half="0">Moja: lijeva</button><button data-half="1">Njezina: desna</button></div>
-<p>Izlazak ili koncert</p>
+</div>
+<div class="pane cat" id="cat2" hidden>
+<div class="row"><input type="color" id="outfit" value="#c3b1e1" aria-label="Boja odjeće"><button data-pat="dots">⚪ Točkice</button><button data-pat="stripes">🦓 Pruge</button><button data-pat="checks">🏁 Kockice</button></div>
+<p>👯 Za prijateljice</p>
+<div class="row"><button data-half="0">💗 Moja</button><button data-half="1">💗 Njezina</button></div>
+</div><div class="pane cat" id="cat3" hidden>
 <input type="text" id="name" placeholder="Upiši ime" maxlength="20" aria-label="Ime">
-<button id="party">Pokreni koncertni način</button>
-<button id="nod">Simuliraj kimanje glavom</button>
+<p class="err" id="nameErr" role="alert"></p><button id="party">🎤 Zasvijetli ime</button>
+<button id="nod">💃 Zapleši</button>
 
-</div></details>
+</div>
 </div>
 <div class="pane" id="p-text" hidden>
 <input type="text" id="msg" value="Pozdrav!" maxlength="80" aria-label="Poruka">
 <div class="row" id="combos"></div>
-<div class="row"><label>Tekst <input type="color" id="fg" value="#b8e0cd"></label><label>Pozadina <input type="color" id="bg" value="#101817"></label></div>
+<div class="row"><label>Tekst <input type="color" id="fg" value="#E8DCC4"></label><label>Pozadina <input type="color" id="bg" value="#142a1d"></label></div>
 <label>Veličina<input type="range" id="size" min="16" max="90" value="40"></label>
 <select id="fx" aria-label="Efekt"><option value="">Mirno</option><option value="left">Klizanje ulijevo</option><option value="right">Klizanje udesno</option><option value="wave">Lagani val</option><option value="pulse">Disanje</option><option value="party">Koncert</option></select>
 <label>Brzina klizanja<input type="range" id="speed" min="3" max="20" value="8"></label>
@@ -97,15 +135,21 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600;padding:8px 0}
 </div>
 </section>
 
-<details id="settings"><summary>Postavke</summary><div class="pane"><label>Svjetlina displeja<input type="range" id="bright" min="20" max="100" value="100"></label>
+<details id="settings"><summary>⚙️ Postavke</summary><div class="pane"><label>Svjetlina displeja<input type="range" id="bright" min="20" max="100" value="100"></label>
 <div class="row" style="margin-top:12px"><button id="clock">Sat</button><button id="clear">Očisti displej</button></div>
 <button id="conn">Spoji kopču</button></div></details>
 <div id="log" role="status">Spremno.</div>
+<p class="err" id="formErr" role="alert"></p>
 <div id="bar"><button class="main" id="go">Pošalji na kopču</button></div>
+<details id="privacy"><summary>🔒 Privatnost i podaci o nama</summary>
+<p>Poruke, postavke i crteži spremaju se samo u tvom pregledniku. Nema računa ni praćenja. Stranicu poslužuje GitHub, koji bilježi IP adresu posjetitelja. Kad otvoriš GIF-ove, tvoja IP adresa i pojam pretrage šalju se GIPHY-ju. Link crteža sadrži samo crtež i vidi ga tko god dobije link.</p>
+<p>Odgovorna osoba: [ime ili naziv obrta], [adresa], OIB [broj], [e-mail]. Prigovor možeš uputiti i AZOP-u (azop.hr).</p>
+<button id="wipeData">Obriši moje podatke s ovog uređaja</button></details>
 </main>
 
 <script>
 const $ = id => document.getElementById(id);
+// Javni GIPHY ključ (vidljiv svima koji otvore kod)
 const KEY = "oh7G5Oi3VMTEaW4KWbENtpnId745TKns";
 const view = $("view").getContext("2d");
 let mode = "text";
@@ -128,8 +172,8 @@ const pad = $("draw").getContext("2d");
 function paintPad(){
   px.forEach((c,i)=>{
     const x = i%COLS*S, y = Math.floor(i/COLS)*S;
-    pad.fillStyle = "#3a4846"; pad.fillRect(x,y,S,S);
-    pad.fillStyle = c || "#101817"; pad.fillRect(x,y,S-1,S-1);
+    pad.fillStyle = "#2d543d"; pad.fillRect(x,y,S,S);
+    pad.fillStyle = c || "#142a1d"; pad.fillRect(x,y,S-1,S-1);
   });
 }
 function cell(e){
@@ -194,10 +238,10 @@ function render(t){
   const fx = isClock ? "" : $("fx").value;
   let size = isClock ? 56 : +$("size").value;
   if(fx==="pulse") size *= 1 + Math.sin(t/600)*.08;
-  view.font = `800 ${size}px Nunito, sans-serif`;
+  view.font = `800 ${size}px system-ui, sans-serif`;
   view.fillStyle = fx==="party" ? `hsl(${t/8%360} 80% 70%)` : $("fg").value;
   if(fx==="party") size *= 1 + Math.abs(Math.sin(t/250))*.12;
-  view.font = `800 ${size}px Nunito, sans-serif`;
+  view.font = `800 ${size}px system-ui, sans-serif`;
   view.textAlign = "center"; view.textBaseline = "middle";
   const w = view.measureText(text).width;
   let x = 160, y = 86;
@@ -224,6 +268,8 @@ async function loadGifs(append){
   const id = ++request, q = $("q").value.trim();
   if(!append){ offset = 0; $("gifs").replaceChildren(); $("more").hidden = true; }
   $("gifInfo").textContent = "Učitavam…";
+  if(KEY.startsWith("OVDJE")){ $("gifInfo").textContent = ""; fail("gifErr","GIF-ovi ne rade jer u kodu nije upisan GIPHY ključ."); return; }
+  fail("gifErr","");
   const params = new URLSearchParams({api_key:KEY, limit:24, offset, rating:"g"});
   if(q) params.set("q", q);
   try{
@@ -232,16 +278,18 @@ async function loadGifs(append){
     const {data} = await res.json();
     if(id!==request) return;
     data.forEach(g=>{
-      const img = document.createElement("img");
-      img.src = g.images.fixed_width.url; img.alt = g.title; img.loading = "lazy";
-      img.onclick = ()=>{ $("gif").src = img.src; show("gif"); send("GIF:"+g.id+"|"+$("gsize").value+($("gif").className ? "|R90" : "")); };
-      $("gifs").append(img);
+      const card = document.createElement("button"), img = document.createElement("img"), name = document.createElement("span");
+      img.src = g.images.fixed_width.url; img.alt = ""; img.loading = "lazy";
+      name.textContent = (g.title || "").split(" GIF")[0].trim() || "GIF bez imena";
+      card.className = "gifcard"; card.append(img, name);
+      card.onclick = ()=>{ $("gif").src = img.src; show("gif"); send(); };
+      $("gifs").append(card);
     });
     offset += data.length;
     $("more").hidden = data.length<24;
     $("gifInfo").textContent = $("gifs").children.length ? "" : "Nema rezultata. Probaj drugu riječ.";
   }catch(err){
-    if(id===request) $("gifInfo").textContent = "GIF-ovi se nisu učitali (" + err.message + "). Provjeri internet i API ključ.";
+    if(id===request) { $("gifInfo").textContent = ""; fail("gifErr", err.message==="429" ? "Previše pretraga. Pričekaj pa pokušaj ponovno." : "GIF-ovi se nisu učitali. Provjeri internetsku vezu i GIPHY ključ."); }
   }
 }
 $("q").oninput = ()=>{ clearTimeout(timer); timer = setTimeout(()=>loadGifs(false), 500); };
@@ -268,6 +316,7 @@ try{
   if(d){ IDS.forEach(id=>{ if(d[id]!==undefined) $(id).value = d[id]; }); if(d.px) px = d.px; }
 }catch(e){}
 addEventListener("pagehide", ()=>{
+  if(wiped) return;
   const d = {px}; IDS.forEach(id=>d[id] = $(id).value);
   try{ localStorage.setItem("esp32studio", JSON.stringify(d)); }catch(e){}
 });
@@ -300,7 +349,7 @@ function button(box, label, fn){
 Object.entries(ICONS).forEach(([n,[c,...rows]])=>{
   button("icons", n, ()=>icon(n));
   const t = document.createElement("canvas"); t.width = t.height = 8;
-  const g = t.getContext("2d"); g.fillStyle = "#101817"; g.fillRect(0,0,8,8); g.fillStyle = c;
+  const g = t.getContext("2d"); g.fillStyle = "#142a1d"; g.fillRect(0,0,8,8); g.fillStyle = c;
   rows.forEach((row,y)=>[...row].forEach((v,x)=>{ if(v==="1") g.fillRect(x,y,1,1); }));
   $("icons").lastChild.prepend(t);
 });
@@ -308,13 +357,17 @@ function message(text, colorHex, fx){
   $("msg").value = text; $("fg").value = colorHex; $("fx").value = fx;
   show("text"); send("TXT:" + colorHex + "|" + fx + "|" + text);
 }
-button("moods","Dobre volje",()=>message("Dobre volje :)","#e8cf9a","wave"));
-button("moods","Ne diraj",()=>message("Ne diraj","#e8a0a0","pulse"));
-button("moods","Gladna",()=>message("Gladna!","#a9d3b4","left"));
+button("moods","😊 Vesela",()=>message("Dobre volje :)","#e8cf9a","wave"));
+button("moods","🙅 Ne diraj",()=>message("Ne diraj","#e8a0a0","pulse"));
+button("moods","🍕 Gladna",()=>message("Gladna!","#a9d3b4","left"));
 const PATTERNS = {dots:(x,y)=>x%4===1&&y%4===1, stripes:(x,y)=>(x+y)%6<3, checks:(x,y)=>(Math.floor(x/4)+Math.floor(y/4))%2===0};
 document.querySelectorAll("[data-pat]").forEach(b=>b.onclick = ()=>design((x,y)=>PATTERNS[b.dataset.pat](x,y) ? $("outfit").value : null));
 document.querySelectorAll("[data-half]").forEach(b=>b.onclick = ()=>icon("Srce", +b.dataset.half));
-$("party").onclick = ()=>message($("name").value.trim() || "PARTY", "#ffffff", "party");
+$("party").onclick = ()=>{
+  const n = $("name").value.trim();
+  fail("nameErr", n ? "" : "Ime nije upisano. Upiši ime pa dodirni gumb.");
+  if(n) message(n, "#ffffff", "party");
+};
 $("nod").onclick = ()=>$("view").animate([{transform:"translateY(0)"},{transform:"translateY(12px) scale(1.1)"},{transform:"translateY(0)"}], {duration:350, iterations:3});
 $("conn").onclick = ()=>{
   connected = !connected;
@@ -370,21 +423,63 @@ function current(){
   return ["TXT",$("bg").value,$("fg").value,$("size").value,$("fx").value||"none",$("speed").value,$("msg").value].join("|");
 }
 $("go").onclick = ()=>{
+  const problem = mode==="text" && !$("msg").value.trim() ? "Poruka je prazna. Upiši barem jedan znak."
+    : mode==="draw" && !px.some(Boolean) ? "Crtež je prazan. Nacrtaj nešto pa pošalji." : "";
+  fail("formErr", problem);
+  if(problem) return;
   if(!connected) $("conn").click();
   transmit(current() + "|BRIGHT:" + $("bright").value);
 };
-[["Menta","#b8e0cd","#101817"],["Roza","#f0b6cf","#24141c"],["Sunce","#2e2a1c","#e8cf9a"]].forEach(([n,f,b])=>
+[["Krem","#E8DCC4","#1F3D2B"],["Ljubičasta","#ffffff","#6D3FE0"],["Šuma","#1F3D2B","#E8DCC4"]].forEach(([n,f,b])=>
   button("combos", n, ()=>{ $("fg").value = f; $("bg").value = b; show("text"); }));
 function speedVisibility(){
   const label = $("speed").closest("label"), on = ["left","right"].includes($("fx").value);
-  label.hidden = !on;
-  if(label.nextElementSibling?.className==="choice") label.nextElementSibling.hidden = !on;
+  label.style.visibility = on ? "visible" : "hidden";
+  if(label.nextElementSibling?.className==="choice") label.nextElementSibling.style.visibility = label.style.visibility;
 }
 $("fx").addEventListener("input", speedVisibility);
 speedVisibility();
-$("gifbox").ontoggle = ()=>{ if($("gifbox").open && !$("gifs").children.length) loadGifs(false); };
+const tile = (box, emoji, label, fn) => {
+  button(box, "", fn);
+  const b = $(box).lastChild, big = document.createElement("span");
+  big.textContent = emoji; b.append(big, label);
+};
+[["✨","Stilovi"],["🎬","GIF"],["👗","Outfit"],["🎉","Party"]].forEach(([emoji,label],i)=>
+  tile("cats", emoji, label, ()=>{
+    [...$("cats").children].forEach((b,j)=>b.classList.toggle("on", i===j));
+    document.querySelectorAll(".cat").forEach((c,j)=>c.hidden = i!==j);
+    if(i===1 && !$("gifs").children.length) loadGifs(false);
+  }));
+$("cats").firstChild.classList.add("on");
+[["🔥","Hit",""],["💖","Srca","hearts"],["🐱","Mačke","cute cat"],["🦋","Leptiri","butterfly"]].forEach(([emoji,label,q])=>
+  tile("chips", emoji, label, ()=>{ $("q").value = q; loadGifs(false); }));
 try{ $("help").hidden = !!localStorage.getItem("esp32help"); }catch(e){}
 $("ok").onclick = ()=>{ $("help").hidden = true; try{ localStorage.setItem("esp32help","1"); }catch(e){} };
+
+/* Ideje */
+const IDEAS = [
+  {name:"Dobar dan", text:"„Danas sjajim”", fg:"#E8DCC4", bg:"#1F3D2B", fx:"wave"},
+  {name:"Mir i tišina", text:"Polako ♡", fg:"#1F3D2B", bg:"#E8DCC4", fx:"pulse"},
+  {name:"Ljubičasti val", text:"Good vibes", fg:"#ffffff", bg:"#6D3FE0", fx:"wave"},
+  {name:"Kava prvo", text:"Prvo kava ☕", fg:"#E8DCC4", bg:"#142a1d", fx:"pulse"},
+  {name:"Vikend", text:"Vikend mood ✨", fg:"#ffffff", bg:"#6D3FE0", fx:"party"}
+];
+let idea = new Date().getDay() % IDEAS.length;
+function showIdea(){
+  const i = IDEAS[idea], g = $("ideaView").getContext("2d");
+  $("ideaName").textContent = i.name;
+  g.fillStyle = i.bg; g.fillRect(0,0,320,172);
+  g.fillStyle = i.fg; g.font = "800 38px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText(i.text,160,86,300);
+}
+$("nextIdea").onclick = ()=>{ idea = (idea+1) % IDEAS.length; showIdea(); };
+$("useIdea").onclick = ()=>{ const i = IDEAS[idea]; $("bg").value = i.bg; message(i.text, i.fg, i.fx); speedVisibility(); };
+showIdea();
+function fail(id, text){ $(id).textContent = text; }
+let wiped = false;
+$("wipeData").onclick = ()=>{ wiped = true; try{ localStorage.removeItem("esp32studio"); localStorage.removeItem("esp32help"); }catch(e){} location.href = location.pathname; };
+if(location.protocol==="http:" && !["localhost","127.0.0.1"].includes(location.hostname)) location.protocol = "https:";
+if(location.hash && mode!=="draw") fail("formErr","Link crteža nije ispravan pa crtež nije učitan.");
 
 paintPad();
 requestAnimationFrame(render);
